@@ -50,6 +50,11 @@ export const REPO_WEIGHTS: Record<string, number> = {
   'ci-unpinned-action': 5,
   'ci-permissions-write': 5,
   'ci-permissions-write-all': 8,
+  // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
+  // explicitly so the finding is never silently scored at the fallback):
+  'redos-nested-quantifier': 0,
+  'redos-overlapping-dotstar': 0,
+  'redos-overlapping-alternation': 0,
   // Unknown ids fall back to 5 in scoreResults, so a new check is never
   // silently unscored.
   // Unknown ids fall back to 5 in scoreResults, so a new check is never

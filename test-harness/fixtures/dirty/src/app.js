@@ -21,4 +21,11 @@ document.write(userInput);
 const markup = { __html: userInput };
 const jsx = `<div dangerouslySetInnerHTML={markup}></div>`;
 
+// ReDoS plants (743): one per heuristic — nested quantifier, overlapping
+// greedy matches, overlapping alternation, and a RegExp-string argument.
+const nestedQuantifier = /(a+)+$/;
+const overlappingDotStar = /(.*.*)test/;
+const overlappingAlternation = /(ab|a)+$/;
+const fromString = new RegExp('(x+)+');
+
 module.exports = { fn, jsx };
