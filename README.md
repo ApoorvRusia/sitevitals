@@ -347,6 +347,14 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   `compare_digest`). Fail, weight 8, medium. A comparison against a
   literal (undefined, null, a string, a number) does not flag; a file
   using a constant-time comparison passes clean.
+- **Prototype pollution sinks (738)** — assignment to a dangerous
+  key (`__proto__` / `constructor` dot or bracket, `prototype`
+  bracket), a deep-merge call (`_.merge` / `extend` /
+  `defaultsDeep`) or `Object.assign` with user input, and a
+  two-level dynamic-key assignment (`obj[a][b] = v`). Fail, weight
+  12, high. A merge/assign of trusted data does not flag; numeric
+  bracket keys (a two-dimensional array) do not flag; a prototype
+  read is not an assignment; multi-line calls are out of scope.
 - **Review status** — `pass | fail | error | review`. A `review` finding
   is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
   741 follow the same contract): it never subtracts from the score, never
@@ -377,9 +385,9 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   the same manifests the deps/license checks read (npm, PyPI, Go), so
   the SBOM and the findings always agree. No checks run in `--sbom`
   mode and no score is computed — it is an inventory, not an audit.
-- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737) and
+- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 
