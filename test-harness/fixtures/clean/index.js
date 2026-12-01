@@ -26,4 +26,15 @@ const merged = Object.assign({}, { theme: 'dark' });
 const grid = [];
 grid[0][1] = 0;
 
-module.exports = { add, greeting, passwordsMatch, merged, grid };
+// JWT safe use (740 negative control): verify pins an algorithms
+// allowlist (so no confusion flag), and decode sits beside a real
+// verify (so the decode-without-verify flag does not fire).
+const jwt = require('jsonwebtoken');
+function verifyToken(token, publicKey) {
+  return jwt.verify(token, publicKey, { algorithms: ['RS256'] });
+}
+function peekToken(token) {
+  return jwt.decode(token);
+}
+
+module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken };

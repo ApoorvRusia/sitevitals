@@ -77,4 +77,26 @@ Object.assign({}, { theme: 'dark' });
 matrix[0][1] = 0;
 Foo.prototype.bar = function () {};
 
+// JWT algorithm-confusion plants (740): one per shape — an
+// algorithm option set to none (singular and list forms), a verify
+// with no allowlist (no options, and options without the allowlist
+// key), and a public key as the secret with an HS algorithm or no
+// pin at all.
+jwt.sign(payload, secret, { algorithm: 'none' });
+jwt.verify(token, secret, { algorithms: ['none'] });
+jwt.verify(token, secret);
+jwt.verify(token, secret, { expiresIn: '1h' });
+jwt.verify(token, publicKey, { algorithms: ['HS256'] });
+jwt.verify(token, publicKey);
+
+// Near-misses (740): safe JWT uses that must not flag — a verify
+// with an algorithms allowlist, a public key with an asymmetric-only
+// allowlist, an HS algorithm with a proper shared secret, and a
+// decode beside a real verify (this file verifies, so decode is
+// exempt here).
+jwt.verify(token, secret, { algorithms: ['RS256'] });
+jwt.verify(token, publicKey, { algorithms: ['RS256'] });
+jwt.sign(payload, secret, { algorithm: 'HS256' });
+const peeked = jwt.decode(token);
+
 module.exports = { fn, jsx };
