@@ -34,6 +34,13 @@ const good = https.createServer({ key, cert }, (req, res) => {
     res.end('Contact: mailto:security@example.com\nExpires: 2027-12-31T23:59:59Z\n');
     return;
   }
+  // GraphQL introspection OFF (733): the endpoint exists but refuses
+  // introspection — a 200 with an errors array and no data.__schema.
+  if ((req.url === '/graphql' || req.url === '/api/graphql') && req.method === 'POST') {
+    res.writeHead(200, { ...GOOD_HEADERS, 'content-type': 'application/json' });
+    res.end(JSON.stringify({ errors: [{ message: 'GraphQL introspection is not allowed' }] }));
+    return;
+  }
   res.writeHead(200, GOOD_HEADERS);
   res.end('good');
 });
@@ -44,6 +51,13 @@ const bad = https.createServer({ key, cert }, (req, res) => {
   if (req.url === '/.well-known/security.txt') {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('not found');
+    return;
+  }
+  // GraphQL introspection ON (733): answers the minimal introspection
+  // probe with data.__schema — the only thing the check reads.
+  if ((req.url === '/graphql' || req.url === '/api/graphql') && req.method === 'POST') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ data: { __schema: { queryType: { name: 'Query' } } } }));
     return;
   }
   res.writeHead(200, { server: 'BadServer/1.2.3', 'x-powered-by': 'Express/4.21', 'set-cookie': 'session=abc123; Path=/' });

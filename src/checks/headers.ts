@@ -1,6 +1,7 @@
 // headers — security response headers: CSP, framing, nosniff,
 // Referrer-Policy, version-leak detection, cookie flags,
-// Permissions-Policy, and cross-origin isolation headers.
+// Permissions-Policy, cross-origin isolation headers, security.txt,
+// the GraphQL introspection probe (one POST, boolean only).
 import { CheckModule, CheckResult } from '../types.js';
 
 const signal = () => AbortSignal.timeout(20_000);
@@ -14,6 +15,71 @@ function cookieAttrs(setCookie: string): Set<string> {
       .map((a) => a.trim().split('=')[0].toLowerCase())
       .filter(Boolean),
   );
+}
+
+// GraphQL introspection probe (733): one benign POST per path,
+// boolean only. The query asks for a single scalar —
+// `{ __schema { queryType { name } } }` — so a compliant server
+// answers with a tiny object. The body is read with a 64 KiB cap
+// (a server answering this minimal query with more than that is not
+// a GraphQL introspection response); nothing from the response body
+// is stored or logged — only whether `data.__schema` is present.
+const INTROSPECTION_QUERY = '{ __schema { queryType { name } } }';
+const INTROSPECTION_PATHS = ['/graphql', '/api/graphql'];
+const INTROSPECTION_BODY_CAP = 65_536;
+
+type ProbeOutcome = 'on' | 'off' | 'error';
+
+async function readCappedText(res: Response): Promise<string | null> {
+  const reader = res.body?.getReader();
+  if (!reader) return null;
+  let out = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      out += new TextDecoder().decode(value);
+      if (out.length > INTROSPECTION_BODY_CAP) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+async function probeIntrospection(base: URL, path: string): Promise<ProbeOutcome> {
+  const endpoint = new URL(path, base);
+  try {
+    const res = await fetch(endpoint.toString(), {
+      method: 'POST',
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        'User-Agent': 'sec-check/1.0 (passive hygiene audit)',
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ query: INTROSPECTION_QUERY }),
+    });
+    if (res.status < 200 || res.status >= 300) return 'off';
+    const text = await readCappedText(res);
+    if (text === null) return 'error';
+    let body: unknown;
+    try {
+      body = JSON.parse(text) as unknown;
+    } catch {
+      return 'off';
+    }
+    const data = (body as { data?: unknown } | null)?.data;
+    if (data && typeof data === 'object' && '__schema' in data && (data as Record<string, unknown>).__schema != null) {
+      return 'on';
+    }
+    return 'off';
+  } catch {
+    return 'error';
+  }
 }
 
 export const headersCheck: CheckModule = {
@@ -198,6 +264,48 @@ export const headersCheck: CheckModule = {
         status: 'error',
         severity: 'low',
         detail: `Could not fetch security.txt (${(err as Error).message}).`,
+      });
+    }
+
+    // GraphQL introspection (733) — one benign POST probe to
+    // /graphql then /api/graphql (max 2 paths, 5 s each). Fail iff a
+    // path answers introspection. Pass if no endpoint or
+    // introspection is off; error on timeout/unreachable (never
+    // fail). The result is boolean only — no schema is stored.
+    let introspectionOn: string | null = null;
+    let introspectionErrored = false;
+    for (const path of INTROSPECTION_PATHS) {
+      const outcome = await probeIntrospection(ctx.url, path);
+      if (outcome === 'on') {
+        introspectionOn = path;
+        break;
+      }
+      if (outcome === 'error') introspectionErrored = true;
+    }
+    if (introspectionOn) {
+      results.push({
+        id: 'graphql-introspection',
+        name: 'GraphQL introspection',
+        status: 'fail',
+        severity: 'high',
+        detail: `GraphQL introspection is enabled at ${introspectionOn} — the schema is exposed to anyone who asks.`,
+        fix: 'Disable introspection in production (e.g. Apollo Server: introspection: false; Yoga: disable introspection via the plugin) and serve the schema only to authenticated tooling.',
+      });
+    } else if (introspectionErrored) {
+      results.push({
+        id: 'graphql-introspection',
+        name: 'GraphQL introspection',
+        status: 'error',
+        severity: 'high',
+        detail: 'Could not probe the GraphQL endpoint (timeout or unreachable).',
+      });
+    } else {
+      results.push({
+        id: 'graphql-introspection',
+        name: 'GraphQL introspection',
+        status: 'pass',
+        severity: 'high',
+        detail: 'GraphQL introspection is not exposed (no endpoint answered the probe).',
       });
     }
 

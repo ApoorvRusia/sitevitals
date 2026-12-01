@@ -15,6 +15,7 @@ export const WEIGHTS: Record<string, number> = {
   'permissions-policy': 3,
   'isolation-headers': 5,
   'security-txt': 3,
+  'graphql-introspection': 8,
   'tls-cert': 12,
   'tls-version': 8,
   'cert-expiry-window': 8,
