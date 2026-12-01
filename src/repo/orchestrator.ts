@@ -11,6 +11,7 @@ import { secretsCheck } from './checks/secrets.js';
 import { depsCheck } from './checks/deps.js';
 import { injectionCheck } from './checks/injection.js';
 import { redosCheck } from './checks/redos.js';
+import { mathRandomCheck } from './checks/math-random.js';
 import { dockerfileCheck } from './checks/dockerfile.js';
 import { licensesCheck } from './checks/licenses.js';
 import { ciConfigCheck } from './checks/cichecks.js';
@@ -20,7 +21,8 @@ import { ciConfigCheck } from './checks/cichecks.js';
 // check 08 extra secrets rules, check 09 Python deps, check 10 Go deps,
 // check 11 Dockerfile, check 12 license audit, check 13 CI config.
 // v2 batch (733–744): 743 ReDoS heuristic ('review', weight 0).
-const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
+// 736 weak randomness in security contexts (fail, weight 10).
+const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
 
 export interface RepoScanOptions {
   allowlistPath?: string;

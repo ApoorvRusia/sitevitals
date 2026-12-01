@@ -335,6 +335,12 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   arguments. These are heuristic flags, not proven vulnerabilities, so
   they carry the new `'review'` status: weight 0, shown separately in
   the console / HTML / `--json` (`reviewed` count), exit code unchanged.
+- **Weak randomness in security contexts (736)** — `Math.random()`
+  feeding a security value (token, password, session id, one-time code,
+  key): assigned to a security-named variable or property, or passed as
+  an argument to a security-named function. Fail, weight 10, high. A
+  bare call with no security context on the line (dice roll, shuffle,
+  sampling) does not flag; multi-line context is out of scope.
 - **Review status** — `pass | fail | error | review`. A `review` finding
   is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
   741 follow the same contract): it never subtracts from the score, never
@@ -365,9 +371,9 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   the same manifests the deps/license checks read (npm, PyPI, Go), so
   the SBOM and the findings always agree. No checks run in `--sbom`
   mode and no score is computed — it is an inventory, not an audit.
-- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100) and
+- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern, 4 ReDoS plants; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 
