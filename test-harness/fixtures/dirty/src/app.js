@@ -122,4 +122,24 @@ ejs.render(`Hello ${user.name}`, {});
 const html = `Hello ${req.body.name}`;
 handlebars.compile(`Hello ${name}`);
 
+// XXE-config plants (739): one per shape — libxmljs with entity
+// substitution / DTD loading enabled, and a generic parser built
+// with entity resolution enabled.
+libxmljs.parseXmlString(xml, { noent: true });
+libxmljs.parseXml(xml, { dtdload: true });
+libxmljs.parseXmlString(xml, { dtdvalid: true });
+const doc = libxmljs.parseXml(xml, { noent: true, dtdload: true });
+libxmljs.parseXml(xml, { dtdattr: true });
+const parser = new XMLParser({ resolveEntities: true });
+
+// Near-misses (739): parsers that must not flag — entities
+// explicitly disabled, a safe default with no options, safe options
+// only, internal-entity processing only, and network fetching
+// disabled (a mitigation, not an enabling option).
+libxmljs.parseXmlString(xml, { noent: false });
+libxmljs.parseXml(xml);
+libxmljs.parseXmlString(xml, { trim: true });
+const safeParser = new XMLParser({ processEntities: true });
+const netOff = libxmljs.parseXml(xml, { nonet: true });
+
 module.exports = { fn, jsx };

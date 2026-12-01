@@ -16,6 +16,7 @@ import { timingUnsafeCheck } from './checks/timing-unsafe.js';
 import { prototypePollutionCheck } from './checks/prototype-pollution.js';
 import { jwtAlgCheck } from './checks/jwt-alg.js';
 import { templateInjectionCheck } from './checks/template-injection.js';
+import { xxeConfigCheck } from './checks/xxe-config.js';
 import { dockerfileCheck } from './checks/dockerfile.js';
 import { licensesCheck } from './checks/licenses.js';
 import { ciConfigCheck } from './checks/cichecks.js';
@@ -30,7 +31,8 @@ import { ciConfigCheck } from './checks/cichecks.js';
 // 738 prototype pollution sinks (fail, weight 12, high).
 // 740 JWT algorithm confusion (fail, weight 12, high).
 // 744 template injection sinks (fail, weight 10, high).
-const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, jwtAlgCheck, templateInjectionCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
+// 739 XXE parser configuration (fail, weight 10, high).
+const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, jwtAlgCheck, templateInjectionCheck, xxeConfigCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
 
 export interface RepoScanOptions {
   allowlistPath?: string;

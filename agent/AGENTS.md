@@ -67,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each + 6 XXE-config plants as `fail`, weight 10 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
@@ -124,6 +124,18 @@ template source: user input in the data argument does not flag (the
 clean fixture carries a static-template render negative control);
 a static template name does not flag; a template built from user
 input on an earlier line and rendered by name is out of scope;
+multi-line calls are out of scope.
+
+XXE parser configuration (739, JS/TS): an XML parser called or
+constructed with external entities / DTD processing enabled
+(libxmljs noent / dtdload / dtdvalid / dtdattr, or a generic
+resolveEntities / loadExternalDtd / externalEntities /
+expandEntities option set to a truthy value). Fail, weight 10, high.
+A parser with entities explicitly disabled, a safe default with no
+options, or safe options only does not flag (the clean fixture
+carries an entities-disabled negative control); internal-entity
+processing only (processEntities) does not flag; an options object
+built on an earlier line and passed by name is out of scope;
 multi-line calls are out of scope.
 
 Working tree only — no git-history scanning. Local

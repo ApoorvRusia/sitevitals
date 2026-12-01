@@ -60,6 +60,8 @@ export const REPO_WEIGHTS: Record<string, number> = {
   'jwt-alg-confusion': 12,
   // 744 template injection sinks (fail, weight 10, high):
   'template-injection': 10,
+  // 739 XXE parser configuration (fail, weight 10, high):
+  'xxe-config': 10,
   // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'redos-nested-quantifier': 0,
