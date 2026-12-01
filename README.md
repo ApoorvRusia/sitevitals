@@ -355,6 +355,15 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   12, high. A merge/assign of trusted data does not flag; numeric
   bracket keys (a two-dimensional array) do not flag; a prototype
   read is not an assignment; multi-line calls are out of scope.
+- **JWT algorithm confusion (740)** — an algorithm option set to
+  `none`, a verify call with no algorithms allowlist, a public key
+  used as the secret without pinning only asymmetric algorithms
+  (an HS algorithm, or no algorithm pinned at all), and a decode
+  call in a file that never verifies a token. Fail, weight 12, high.
+  A verify with an algorithms allowlist does not flag; a decode
+  beside a real verify does not flag; an HS algorithm with a proper
+  shared secret does not flag; a public key with an asymmetric-only
+  allowlist does not flag; multi-line calls are out of scope.
 - **Review status** — `pass | fail | error | review`. A `review` finding
   is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
   741 follow the same contract): it never subtracts from the score, never
@@ -385,9 +394,9 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   the same manifests the deps/license checks read (npm, PyPI, Go), so
   the SBOM and the findings always agree. No checks run in `--sbom`
   mode and no score is computed — it is an inventory, not an audit.
-- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738) and
+- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738, a verify-with-allowlist negative control for 740) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants, 7 JWT algorithm-confusion plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 

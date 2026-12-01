@@ -56,6 +56,8 @@ export const REPO_WEIGHTS: Record<string, number> = {
   'timing-unsafe-compare': 8,
   // 738 prototype pollution sinks (fail, weight 12, high):
   'prototype-pollution': 12,
+  // 740 JWT algorithm confusion (fail, weight 12, high):
+  'jwt-alg-confusion': 12,
   // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'redos-nested-quantifier': 0,
