@@ -142,4 +142,23 @@ libxmljs.parseXmlString(xml, { trim: true });
 const safeParser = new XMLParser({ processEntities: true });
 const netOff = libxmljs.parseXml(xml, { nonet: true });
 
+// Trust-proxy plants (741): blanket trust in each shape — the
+// Express setter (single and double quotes), the Express enable
+// call, an options object with the blanket value, and the setter
+// on a differently-named app.
+app.set('trust proxy', true);
+app.set("trust proxy", true);
+app.enable('trust proxy');
+const server = fastify({ trustProxy: true });
+api.set('trust proxy', true);
+
+// Near-misses (741): scoped settings that must not flag — a hop
+// count, a named value, an explicit subnet list, the setting
+// disabled, and a hop count in the options-object form.
+app.set('trust proxy', 1);
+app.set('trust proxy', 'loopback');
+app.set('trust proxy', ['10.0.0.0/8', '172.16.0.0/12']);
+app.set('trust proxy', false);
+const scoped = fastify({ trustProxy: ['10.0.0.0/8'] });
+
 module.exports = { fn, jsx };
