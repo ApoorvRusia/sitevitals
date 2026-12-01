@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sec-check · localhost · 7/100</title>
+<title>sec-check · localhost · 1/100</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
   .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
@@ -30,16 +30,16 @@
 <body>
   <div class="card">
     <div class="score-row">
-      <div class="dial">7</div>
+      <div class="dial">1</div>
       <div>
         <h1 style="margin:0">Grade F</h1>
-        <div class="meta">localhost · scanned 2026-12-01 18:43:44 UTC<br>
-        3 passed · 15 failed · 0 to review · 1 errors · passive checks only</div>
+        <div class="meta">localhost · scanned 2026-12-01 18:45:29 UTC<br>
+        3 passed · 16 failed · 0 to review · 1 errors · passive checks only</div>
       </div>
     </div>
   </div>
 
-  <h2>Findings (15)</h2>
+  <h2>Findings (16)</h2>
     <div class="finding fail">
       <div class="finding-head">🔴 FAIL <strong>Clickjacking protection</strong> <span class="sev medium">medium</span></div>
       <div class="detail">No X-Frame-Options header and no CSP frame-ancestors.</div>
@@ -54,6 +54,11 @@
       <div class="finding-head">🔴 FAIL <strong>Cross-origin isolation</strong> <span class="sev medium">medium</span></div>
       <div class="detail">No Cross-Origin-Opener-Policy header. COEP absent; CORP absent.</div>
       <div class="fix"><span class="fix-label">Fix →</span> <code>Send: Cross-Origin-Opener-Policy: same-origin (add Cross-Origin-Embedder-Policy: require-corp once all subresources carry CORP or CORS).</code></div>
+    </div>
+    <div class="finding fail">
+      <div class="finding-head">🔴 FAIL <strong>Cache reflection</strong> <span class="sev medium">medium</span></div>
+      <div class="detail">A unique probe marker sent in the request was reflected in the response body, and the response is cacheable (Cache-Control: public) — a shared cache can serve one user&#39;s reflected input to another.</div>
+      <div class="fix"><span class="fix-label">Fix →</span> <code>Do not reflect unkeyed request input in a cacheable response: send Cache-Control: private, no-store for responses that echo request input, and make the cache key cover any input the response reflects (or strip the reflected parameter).</code></div>
     </div>
     <div class="finding fail">
       <div class="finding-head">🔴 FAIL <strong>Cookie flags</strong> <span class="sev medium">medium</span></div>
