@@ -50,6 +50,8 @@ export const REPO_WEIGHTS: Record<string, number> = {
   'ci-unpinned-action': 5,
   'ci-permissions-write': 5,
   'ci-permissions-write-all': 8,
+  // 736 weak randomness in a security context (fail, weight 10, high):
+  'math-random-security': 10,
   // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'redos-nested-quantifier': 0,

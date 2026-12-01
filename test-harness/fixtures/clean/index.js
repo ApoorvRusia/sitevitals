@@ -7,4 +7,8 @@ function add(a, b) {
 
 const greeting = 'hello, world';
 
+// Benign weak-RNG use (736 negative control): a dice roll with no
+// security context on the line must not flag.
+const roll = Math.floor(Math.random() * 6) + 1;
+
 module.exports = { add, greeting };

@@ -28,4 +28,21 @@ const overlappingDotStar = /(.*.*)test/;
 const overlappingAlternation = /(ab|a)+$/;
 const fromString = new RegExp('(x+)+');
 
+// Weak-randomness plants (736): the weak-RNG call feeding a security
+// value — assigned to a token, a session id, a password, passed as an
+// argument to a security-named function, and as an object property.
+const token = Math.random().toString(36).slice(2);
+const sessionId = 'sess-' + Math.random();
+const resetPassword = Math.random().toString(36);
+const code = generateOtp(Math.random());
+const creds = { password: Math.random().toString(36) };
+
+// Near-misses (736): ordinary uses of the weak-RNG call — jitter,
+// dice, sampling. No security context on the line, so these must not flag.
+const jitter = Math.random() * 1000;
+function rollDice() {
+  return Math.floor(Math.random() * 6) + 1;
+}
+const sample = Math.random();
+
 module.exports = { fn, jsx };
