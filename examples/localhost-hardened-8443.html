@@ -14,6 +14,7 @@
   .finding { border: 1px solid #e5e7eb; border-radius: 8px; padding: .75rem 1rem; margin-bottom: .5rem; }
   .finding.pass { opacity: .85; }
   .finding.fail { border-left: 4px solid #ef4444; }
+  .finding.review { border-left: 4px solid #eab308; }
   .finding.error { border-left: 4px solid #9ca3af; }
   .finding-head { margin-bottom: .25rem; }
   .sev { font-size: .7rem; text-transform: uppercase; padding: .1rem .4rem; border-radius: 999px; color: #fff; }
@@ -32,8 +33,8 @@
       <div class="dial">81</div>
       <div>
         <h1 style="margin:0">Grade B</h1>
-        <div class="meta">localhost · scanned 2026-11-25 18:19:46 UTC<br>
-        14 passed · 3 failed · 1 errors · passive checks only</div>
+        <div class="meta">localhost · scanned 2026-12-01 18:43:21 UTC<br>
+        15 passed · 3 failed · 0 to review · 1 errors · passive checks only</div>
       </div>
     </div>
   </div>
@@ -54,13 +55,14 @@
       <div class="detail">No CAA record on the domain — any CA can issue a certificate for it.</div>
       <div class="fix"><span class="fix-label">Fix →</span> <code>Publish a CAA record naming your CA, e.g. TXT: 0 issue &quot;letsencrypt.org&quot; (and 0 issuewild for wildcard issuance).</code></div>
     </div>
+  
   <h2>Could not run (1)</h2>
     <div class="finding error">
       <div class="finding-head">⚪ ERROR <strong>HTTP → HTTPS redirect</strong></div>
       <div class="detail">Could not probe http:// (fetch failed).</div>
       
     </div>
-  <details class="passes"><summary>Passed checks (14)</summary>
+  <details class="passes"><summary>Passed checks (15)</summary>
     <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>HSTS header</strong></div>
       <div class="detail">HSTS set with max-age=31536000 and includeSubDomains.</div>
@@ -112,18 +114,23 @@
       
     </div>
     <div class="finding pass">
+      <div class="finding-head">🟢 PASS <strong>GraphQL introspection</strong></div>
+      <div class="detail">GraphQL introspection is not exposed (no endpoint answered the probe).</div>
+      
+    </div>
+    <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>Cookie flags</strong></div>
       <div class="detail">All 1 cookie(s) carry Secure, HttpOnly and SameSite.</div>
       
     </div>
     <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>Certificate validity</strong></div>
-      <div class="detail">Valid certificate for localhost; expires in 335 days (Oct 26 18:44:33 2027 GMT).</div>
+      <div class="detail">Valid certificate for localhost; expires in 365 days (Dec  1 18:40:19 2027 GMT).</div>
       
     </div>
     <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>Certificate expiry window</strong></div>
-      <div class="detail">Certificate for localhost expires in 335 days (Oct 26 18:44:33 2027 GMT) — outside the 30-day renewal window.</div>
+      <div class="detail">Certificate for localhost expires in 365 days (Dec  1 18:40:19 2027 GMT) — outside the 30-day renewal window.</div>
       
     </div>
     <div class="finding pass">
