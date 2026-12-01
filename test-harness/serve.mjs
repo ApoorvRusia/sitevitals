@@ -3,6 +3,7 @@
 // run the CLI against https://localhost:8443 (good) and https://localhost:8080 (bad).
 import http from 'node:http';
 import https from 'node:https';
+import http2 from 'node:http2';
 import fs from 'node:fs';
 
 const keyPath = new URL('./key.pem', import.meta.url);
@@ -54,9 +55,14 @@ const good = https.createServer({ key, cert }, (req, res) => {
   res.end('good');
 });
 
-const bad = https.createServer({ key, cert }, (req, res) => {
+const bad = http2.createSecureServer({ key, cert, allowHTTP1: true }, (req, res) => {
   // Bare: no security headers at all, a version-leaking Server header,
   // an unflagged session cookie, and no security.txt (404 on well-known).
+  // HTTP/2 (734): the bare server negotiates ALPN h2, so the Rapid
+  // Reset exposure indicator flags it as `review`. The hardened server
+  // above stays plain HTTPS/1.1 (no ALPN h2), so 734 passes there.
+  // allowHTTP1 keeps the fetch-based checks working — undici does not
+  // speak h2, so it falls back to HTTP/1.1 and sees identical responses.
   if (req.url === '/.well-known/security.txt') {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('not found');
