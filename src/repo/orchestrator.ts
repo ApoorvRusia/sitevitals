@@ -13,6 +13,7 @@ import { injectionCheck } from './checks/injection.js';
 import { redosCheck } from './checks/redos.js';
 import { mathRandomCheck } from './checks/math-random.js';
 import { timingUnsafeCheck } from './checks/timing-unsafe.js';
+import { prototypePollutionCheck } from './checks/prototype-pollution.js';
 import { dockerfileCheck } from './checks/dockerfile.js';
 import { licensesCheck } from './checks/licenses.js';
 import { ciConfigCheck } from './checks/cichecks.js';
@@ -24,8 +25,8 @@ import { ciConfigCheck } from './checks/cichecks.js';
 // v2 batch (733–744): 743 ReDoS heuristic ('review', weight 0).
 // 736 weak randomness in security contexts (fail, weight 10).
 // 737 timing-unsafe secret comparison (fail, weight 8, medium).
-// 737 timing-unsafe secret comparison (fail, weight 8, medium).
-const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
+// 738 prototype pollution sinks (fail, weight 12, high).
+const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
 
 export interface RepoScanOptions {
   allowlistPath?: string;

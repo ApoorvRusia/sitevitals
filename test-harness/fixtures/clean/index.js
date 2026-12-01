@@ -20,4 +20,10 @@ function passwordsMatch(storedPassword, suppliedPassword) {
   return crypto.timingSafeEqual(Buffer.from(storedPassword), Buffer.from(suppliedPassword));
 }
 
-module.exports = { add, greeting, passwordsMatch };
+// Prototype-pollution negative control (738): a merge/assign of
+// trusted literals and numeric bracket keys must not flag.
+const merged = Object.assign({}, { theme: 'dark' });
+const grid = [];
+grid[0][1] = 0;
+
+module.exports = { add, greeting, passwordsMatch, merged, grid };

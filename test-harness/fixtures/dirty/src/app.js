@@ -59,4 +59,22 @@ if (token === undefined) { requestLogin(); }
 const lengthOk = password.length === 8;
 if (username === 'admin') { showAdmin(); }
 
+// Prototype-pollution plants (738): one per sink — a dangerous-key
+// assignment (dot and bracket forms), a deep merge of user input, an
+// assign of user input, and a two-level dynamic-key assignment.
+user.__proto__ = polluted;
+settings['constructor'] = injected;
+_.merge({}, req.body);
+Object.assign(target, req.body);
+userConfig[key][subKey] = value;
+
+// Near-misses (738): reads and trusted-data uses that must not flag
+// — a prototype read, a merge/assign of literals, numeric bracket
+// keys, and a prototype method definition.
+const proto = obj.__proto__;
+_.merge({}, defaults);
+Object.assign({}, { theme: 'dark' });
+matrix[0][1] = 0;
+Foo.prototype.bar = function () {};
+
 module.exports = { fn, jsx };

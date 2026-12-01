@@ -54,6 +54,8 @@ export const REPO_WEIGHTS: Record<string, number> = {
   'math-random-security': 10,
   // 737 timing-unsafe secret comparison (fail, weight 8, medium):
   'timing-unsafe-compare': 8,
+  // 738 prototype pollution sinks (fail, weight 12, high):
+  'prototype-pollution': 12,
   // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'redos-nested-quantifier': 0,

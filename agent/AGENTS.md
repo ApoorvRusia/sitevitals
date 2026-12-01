@@ -67,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
@@ -96,6 +96,15 @@ argument to a security-named function. Fail, weight 10, high. A bare
 call with no security context on the line does not flag (the clean
 fixture carries a dice-roll negative control); multi-line context is
 out of scope.
+
+Prototype pollution (738, JS/TS): assignment to a dangerous key
+(`__proto__` / `constructor` dot or bracket, `prototype` bracket),
+a deep-merge call or `Object.assign` with user input, and a
+two-level dynamic-key assignment. Fail, weight 12, high. A merge /
+assign of trusted data does not flag (the clean fixture carries a
+literal-assign negative control); numeric bracket keys do not flag;
+a prototype read is not an assignment; multi-line calls are out
+of scope.
 
 Working tree only — no git-history scanning. Local
 path only — no cloning. OSV deps check is fixture-verified locally
