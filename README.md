@@ -1,35 +1,86 @@
-# SiteVitals
+<h1 align="center">
+  <a href="https://apoorvrusia.github.io/sitevitals/"><img src="docs/assets/logo.webp" alt="SiteVitals" width="72" valign="middle" /></a> SiteVitals
+</h1>
 
-## What it is
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/runtime%20deps-0-08C?style=flat" alt="Zero runtime dependencies" />
+  <img src="https://img.shields.io/badge/TypeScript-Node.js-08C?style=flat" alt="TypeScript on Node.js" />
+  <img src="https://img.shields.io/badge/checks-18%20URL%20%2B%207%20repo-08C?style=flat" alt="18 URL checks + 7 repo check areas" />
+</p>
 
-SiteVitals is a fast, passive hygiene audit for any website. Give it a URL and it checks the security basics — HTTPS redirect, security headers (HSTS, CSP, framing, nosniff, referrer-policy, version leaks, cookie flags), TLS certificate and version, and DNS records (SPF, DMARC) — then scores the site out of 100 with a grade and a plain-English fix for every failure. Reports are self-contained HTML files: emailable, open offline, no dashboard needed.
+<h2 align="center">A five-minute security hygiene check for any website — or repo.</h2>
 
+<p align="center">
+  One command, no setup, nothing touches the target. SiteVitals scores the security basics out of 100 with a grade and a plain-English fix for every failure — built in-house in TypeScript with zero runtime dependencies, and agent-first from the start.
+</p>
 
-## Watch the demo
+<h3 align="center"><a href="https://apoorvrusia.github.io/sitevitals/"><ins>See it live</ins></a> &nbsp;·&nbsp; <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><ins>Watch the 90-second demo →</ins></a></h3>
 
-[![Watch the SiteVitals demo](docs/demo-poster.jpg)](https://apoorvrusia.github.io/sitevitals/demo.mp4)
+<p align="center">
+  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals demo: URL mode against a hardened site scoring 81/B and a bare site scoring 15/F, repo mode, and the agent-first JSON + exit-code contract" width="860" /></a>
+</p>
 
-A 90-second walkthrough: URL mode against a hardened site (81/B) and a bare site (15/F), repo mode, and the agent-first JSON + exit-code contract.
+## Features
 
-## Built in-house, zero dependencies
+<table>
+<tr>
+<td width="50%" valign="middle">
 
-The checking engine is built in-house in TypeScript on Node.js, with zero
-runtime dependencies: no shell-outs to gitleaks/semgrep/osv-scanner, rule
-patterns vendored as data (MIT Gitleaks defaults, attributed), and the OSV
-API as the only network call. There is no supply chain to audit in the
-auditor.
+### URL mode — audit any website
+
+HTTPS redirect, security headers, cookie flags, TLS, and DNS — 18 passive checks, scored /100 with a fix for every failure. No scans, no payloads, safe to run anywhere.
+
+[Checks table ↓](#checks-all-passive--no-scans-no-payloads)
+
+</td>
+<td width="50%">
+  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals URL mode scoring a hardened site 81/B and a bare site 15/F" width="100%" /></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Repo mode — audit your working tree
+
+Leaked secrets (vendored Gitleaks patterns, redacted previews only), vulnerable dependencies via OSV (npm/PyPI/Go), injection patterns, Dockerfile, license audit, and CI config — its own /100 score.
+
+[Repo scanning ↓](#repo-scanning-v2)
+
+</td>
+<td width="50%">
+  <img src="docs/assets/logo.webp" alt="SiteVitals shield-and-pulse mark" width="100%" />
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Agent-first by design
+
+Hand the repo URL to any AI agent: `AGENTS.md` cold-start instructions, a machine-readable tool manifest, JSON Schemas, `--json` output, and an exit-code contract (`0` pass / `1` below bar / `2` error) that CI can gate on.
+
+[For agents ↓](#for-agents)
+
+</td>
+<td width="50%">
+  <img src="docs/assets/logo.webp" alt="SiteVitals shield-and-pulse mark" width="100%" />
+</td>
+</tr>
+</table>
+
+**Also in the box:**
+
+- **SBOM export** — `sitevitals repo <path> --sbom` prints a CycloneDX 1.5 inventory (npm/PyPI/Go) that always agrees with the findings.
+- **Shareable reports** — self-contained HTML: emailable, opens offline, no dashboard needed.
+- **Allowlist** — `.sitevitals-allowlist.json` suppresses known-fake findings (test fixtures), with a reason per entry.
+- **Zero supply chain** — no shell-outs to gitleaks/semgrep/osv-scanner; patterns vendored as data, OSV API is the only network call. There is no supply chain to audit in the auditor.
+- **Secrets never printed, never verified live** — rule id + file + line + redacted preview only.
+
+---
 
 ## Why we need it
 
 Most websites don't get hacked through exotic vulnerabilities — they fail on the basics: a missing HSTS header, a loose CSP, an expired certificate, no DMARC record. Those misconfigurations are cheap to fix but invisible until someone looks, and a full security audit is slow and expensive overkill for a routine check. SiteVitals covers the gap: a five-minute check you can run any time, on any site — before a launch, after a migration, or on a schedule.
-
-## How it helps
-
-- **One command, no setup** — `npm run check -- <url>` and you have a report.
-- **A score you can track** — run it again after fixes and watch the grade move; the score makes "is the site healthier?" answerable.
-- **Fixes, not just findings** — every failure ships with a plain-English fix snippet, so you (or your host/dev) know exactly what to change.
-- **Safe to run anywhere** — all checks are passive reads (headers, cert, DNS). No scans, no payloads, nothing that touches the site.
-- **Shareable output** — the HTML report works over email and offline, so it can go to a client, a host, or a portfolio.
 
 SiteVitals is a hygiene check, not a full audit or penetration test — it won't find application vulnerabilities. It makes sure the front door is locked, the windows are latched, and the alarm is on.
 
@@ -285,7 +336,7 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   flagged by both this module and the secrets module.
 - **License audit** — `package-lock.json` (npm only): flags copyleft
   licenses (GPL/AGPL/LGPL in any form) and unknown/missing licenses
-  (no field, `UNLICENSED`, or `SEE LICENSE IN …`), one finding per
+| (no field, `UNLICENSED`, or `SEE LICENSE IN …`), one finding per
   package, weight 5 each. It judges the license field as published —
   not legal advice; a flagged package needs a human to read the actual
   license. PyPI/Go license data is not in their manifests, so those
@@ -330,12 +381,30 @@ non-directory path is a hard error) plus secret/PII output checks
 - [x] SBOM export (CycloneDX 1.5)
 - [x] `--json` output for agents and CI
 
+### In progress
+
+- [ ] v2 check expansion (12 PRs) — URL mode: GraphQL introspection,
+      HTTP/2 Rapid Reset exposure, cache reflection; repo mode:
+      Math.random in security contexts, timing-unsafe comparisons,
+      prototype pollution, XXE, JWT alg confusion, trust proxy,
+      Unicode normalization, ReDoS heuristic, template injection.
+      (ReDoS + the new `review` status landed first.)
+
 ### Next
 
 - [ ] Git-history scanning (secrets in past commits, not just the working tree)
 - [ ] GitHub-URL input (scan a remote repo without cloning it yourself)
+- [ ] GitHub Actions workflow auditing (zizmor-style patterns)
+- [ ] SAST pattern library expansion
+- [ ] IaC misconfiguration checks (Terraform/Kubernetes)
+- [ ] Dependency ecosystem expansion (Cargo/Maven/NuGet via OSV)
 
 ### Later
 
 - [ ] Web UI
 - [ ] AST/taint-based injection analysis (replacing regex patterns)
+
+## License
+
+MIT — see [LICENSE](LICENSE). Secrets rule patterns are vendored from the
+Gitleaks default rule set (MIT, attributed in `src/repo/rules/secrets.json`).
