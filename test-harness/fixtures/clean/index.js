@@ -11,4 +11,13 @@ const greeting = 'hello, world';
 // security context on the line must not flag.
 const roll = Math.floor(Math.random() * 6) + 1;
 
-module.exports = { add, greeting };
+// Timing-safe comparison (737 negative control): this file uses a
+// constant-time comparison, so the length check on secrets below is
+// exempt — a file that calls the constant-time call passes clean.
+const crypto = require('node:crypto');
+function passwordsMatch(storedPassword, suppliedPassword) {
+  if (storedPassword.length !== suppliedPassword.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(storedPassword), Buffer.from(suppliedPassword));
+}
+
+module.exports = { add, greeting, passwordsMatch };

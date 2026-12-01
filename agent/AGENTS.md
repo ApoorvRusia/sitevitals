@@ -21,7 +21,7 @@ CAA, security.txt, cert expiry window, HSTS preload.
   `tls.ts` (certificate, TLS version).
 - `src/repo/` — repo scanning (`repo` subcommand): `scanner.ts` (tree
   walk + caps), `orchestrator.ts`, `scorer.ts` (repo weights), `report.ts`,
-  `allowlist.ts`, `checks/` (one module per area: secrets, deps, injection, redos, math-random, dockerfile, licenses, ci checks).
+  `allowlist.ts`, `checks/` (one module per area: secrets, deps, injection, redos, math-random, timing-unsafe, dockerfile, licenses, ci checks).
 - `src/orchestrator.ts` — URL normalization, parallel runs, 20s timeouts.
   Returns `{ target, hostname, scannedAt, results[] }`.
 - `src/scorer.ts` — weights table (tune here, not in check logic).
@@ -67,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
