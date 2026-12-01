@@ -482,7 +482,7 @@
                 
               </div>
           </div>
-          <p class="lede">SiteVitals runs <strong>18 passive checks</strong> on any website and a full hygiene scan on any repo — leaked secrets, vulnerable dependencies, injection patterns — then scores it out of 100 with a plain-English fix for every failure. <strong>One command. Zero runtime dependencies.</strong></p>
+          <p class="lede">SiteVitals runs <strong>21 checks</strong> on any website and a full hygiene scan on any repo — leaked secrets, vulnerable dependencies, injection patterns — then scores it out of 100 with a plain-English fix for every failure. <strong>One command. Zero runtime dependencies.</strong></p>
           <div class="cta-row">
                 <a class="btn btn-primary" href="https://github.com/ApoorvRusia/sitevitals" target="_blank" rel="noopener">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -515,7 +515,7 @@
             </div>
             <div class="counters">
               <div class="counter"><b><span data-count="0">0</span></b><span>Runtime dependencies — Node built-ins only</span></div>
-              <div class="counter"><b><span data-count="18">18</span></b><span>Passive URL checks per scan</span></div>
+              <div class="counter"><b><span data-count="21">21</span></b><span>URL checks per scan</span></div>
               <div class="counter"><b><span data-count="5000">5,000</span></b><span>File cap on the repo tree walk</span></div>
               <div class="counter"><b><span data-count="20">20</span><em>s</em></b><span>Per-check timeout — an error never counts as a vulnerability</span></div>
             </div>
@@ -529,7 +529,7 @@
           <div class="sec-head reveal">
             <span class="sec-tag">Option · Interactive demo</span>
             <h2>Watch a scan happen</h2>
-            <p>A playable version of the real thing. The two site targets replay the published sample reports — all 18 checks land, the score counts down, and the fix prints under every failure. The third target plays back repo mode: the 7-area scan with its own separate score.</p>
+            <p>A playable version of the real thing. The two site targets replay the published sample reports — all 21 checks land, the score counts down, and the fix prints under every failure. The third target plays back repo mode: the 16-area scan with its own separate score.</p>
           </div>
           <div class="sim reveal">
             <div class="sim-left">
@@ -570,8 +570,8 @@
             <p>URL mode scores 100 minus the deduction weights of the failed checks — so the heavy basics (HSTS, CSP, certificate) cost the most. A check that errors (timeout, DNS down) deducts nothing and never counts as a vulnerability, and the score is floored at 0. Repo mode runs its own separate 100-point score.</p>
           </div>
           <div class="tabs reveal" role="tablist" aria-label="Check modes">
-            <button type="button" role="tab" id="tab-url" aria-selected="true" aria-controls="panel-url">URL mode · 18 checks</button>
-            <button type="button" role="tab" id="tab-repo" aria-selected="false" aria-controls="panel-repo">Repo mode · 7 areas</button>
+            <button type="button" role="tab" id="tab-url" aria-selected="true" aria-controls="panel-url">URL mode · 21 checks</button>
+            <button type="button" role="tab" id="tab-repo" aria-selected="false" aria-controls="panel-repo">Repo mode · 16 areas</button>
           </div>
           <div id="panel-url" role="tabpanel" aria-labelledby="tab-url">
             <div class="check-grid" id="urlGrid"></div>
@@ -712,7 +712,10 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
           { name: "HSTS preload eligibility", w: 3, d: "Ready for the browser preload list" },
           { name: "Referrer-Policy", w: 3, d: "Limits how much referrer data leaks" },
           { name: "Permissions-Policy", w: 3, d: "Camera / mic / geolocation locked down" },
-          { name: "security.txt", w: 3, d: "Published contact for vulnerability reports" }
+          { name: "security.txt", w: 3, d: "Published contact for vulnerability reports" },
+          { name: "GraphQL introspection", w: 8, d: "One probe — schema must not answer strangers" },
+          { name: "Cache reflection", w: 6, d: "Probe marker must not reflect into a cacheable response" },
+          { name: "HTTP/2 Rapid Reset exposure", w: 0, d: "Review-only indicator: h2 negotiated (CVE-2023-44487 surface)" }
         ];
         var REPO_AREAS = [
           { t: "Secrets", d: "Vendored MIT Gitleaks rule patterns. Redacted previews only — never printed in full, never verified live.", icon: "M7 10V7a5 5 0 0 1 10 0v3m-12 0h14v10H5z" },
@@ -721,6 +724,15 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
           { t: "Dockerfile", d: "Root user, secrets in ENV/ARG, and unpinned base images.", icon: "M3 8h18v9H3zM3 12h18M7 8v9M11 8v9" },
           { t: "License audit", d: "Copyleft and unknown licenses flagged across the npm tree.", icon: "M12 3v18M5 7l7-4 7 4M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z" },
           { t: "CI config", d: "Unpinned actions and write-all permissions in GitHub workflows.", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v3M12 18v3M3 12h3M18 12h3" },
+          { t: "Weak randomness", d: "Math.random() used for tokens, passwords, or session ids.", icon: "M4 4h16v16H4zM8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" },
+          { t: "Timing-unsafe comparison", d: "Secrets compared with == instead of a constant-time compare.", icon: "M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" },
+          { t: "Prototype pollution", d: "__proto__ assignment and deep merges of user input.", icon: "M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" },
+          { t: "JWT alg confusion", d: "alg=none, missing allowlist, or public key used as HMAC secret.", icon: "M8 11V7a4 4 0 0 1 8 0v4m-9 0h10v9H7z" },
+          { t: "Template injection", d: "User input rendered as template code (SSTI sinks).", icon: "M8 6l-6 6 6 6M16 6l6 6-6 6" },
+          { t: "XXE config", d: "XML parsers with external entities / DTD loading enabled.", icon: "M6 3h9l4 4v14H6zM9 9h7M9 13h7" },
+          { t: "Trust proxy (review)", d: "Blanket trust proxy — forwarded headers forgeable. Review-only.", icon: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" },
+          { t: "Unicode identity", d: "Email/username compared without Unicode normalization.", icon: "M4 7V5h16v2M12 5v14M9 19h6" },
+          { t: "ReDoS (review)", d: "Nested-quantifier regex shapes that can hang on hostile input. Review-only.", icon: "M13 2 4 14h6l-1 8 9-12h-6z" },
           { t: "SBOM export", d: "--sbom emits a CycloneDX 1.5 inventory of the same manifests the scan already read.", icon: "M6 3h9l4 4v14H6zM9 9h7M9 13h7M9 17h4" }
         ];
         var FIXES = {
@@ -838,7 +850,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
           body.innerHTML = "";
           var lines = [
             { h: '<span class="cmd">node dist/cli.js https://localhost:8443</span>', d: 350 },
-            { h: '<span class="dim">SiteVitals · 18 passive checks · report-only</span>', d: 500 },
+            { h: '<span class="dim">SiteVitals · 21 checks · report-only</span>', d: 500 },
             { h: '<span class="ok">PASS</span>  Strict-Transport-Security', d: 260 },
             { h: '<span class="ok">PASS</span>  Content-Security-Policy', d: 220 },
             { h: '<span class="ok">PASS</span>  Certificate valid · TLS 1.3 · harness cert to Oct 2027', d: 300 },
@@ -965,7 +977,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
           simTarget.textContent = scan.label;
           simProg.style.width = "0%";
           logLine("$ " + esc(scan.cmd), "hd");
-          logLine("SiteVitals · 18 passive checks · report-only · 20s timeouts", "dim");
+          logLine("SiteVitals · 21 checks · report-only · 20s timeouts", "dim");
           var fails = {}, errs = {};
           scan.fails.forEach(function (f) { fails[f] = true; });
           (scan.errors || []).forEach(function (f) { errs[f] = true; });

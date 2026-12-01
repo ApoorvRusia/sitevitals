@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
   <img src="https://img.shields.io/badge/runtime%20deps-0-08C?style=flat" alt="Zero runtime dependencies" />
   <img src="https://img.shields.io/badge/TypeScript-Node.js-08C?style=flat" alt="TypeScript on Node.js" />
-  <img src="https://img.shields.io/badge/checks-18%20URL%20%2B%207%20repo-08C?style=flat" alt="18 URL checks + 7 repo check areas" />
+  <img src="https://img.shields.io/badge/checks-21%20URL%20%2B%2016%20repo-08C?style=flat" alt="21 URL checks + 16 repo check areas" />
 </p>
 
 <h2 align="center">A five-minute security hygiene check for any website — or repo.</h2>
@@ -29,7 +29,7 @@
 
 ### URL mode — audit any website
 
-HTTPS redirect, security headers, cookie flags, TLS, and DNS — 18 passive checks, scored /100 with a fix for every failure. No scans, no payloads, safe to run anywhere.
+HTTPS redirect, security headers, cookie flags, TLS, and DNS — 21 checks, scored /100 with a fix for every failure. No scans, no payloads, safe to run anywhere.
 
 [Checks table ↓](#checks-all-passive--no-scans-no-payloads)
 
