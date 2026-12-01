@@ -10,6 +10,15 @@ import { loadAllowlist } from './allowlist.js';
 import { secretsCheck } from './checks/secrets.js';
 import { depsCheck } from './checks/deps.js';
 import { injectionCheck } from './checks/injection.js';
+import { redosCheck } from './checks/redos.js';
+import { mathRandomCheck } from './checks/math-random.js';
+import { timingUnsafeCheck } from './checks/timing-unsafe.js';
+import { prototypePollutionCheck } from './checks/prototype-pollution.js';
+import { jwtAlgCheck } from './checks/jwt-alg.js';
+import { templateInjectionCheck } from './checks/template-injection.js';
+import { xxeConfigCheck } from './checks/xxe-config.js';
+import { trustProxyCheck } from './checks/trust-proxy.js';
+import { unicodeIdentityCheck } from './checks/unicode-identity.js';
 import { dockerfileCheck } from './checks/dockerfile.js';
 import { licensesCheck } from './checks/licenses.js';
 import { ciConfigCheck } from './checks/cichecks.js';
@@ -18,7 +27,14 @@ import { ciConfigCheck } from './checks/cichecks.js';
 // PR2 secrets, PR3 deps (npm first), PR4 injection (JS/TS),
 // check 08 extra secrets rules, check 09 Python deps, check 10 Go deps,
 // check 11 Dockerfile, check 12 license audit, check 13 CI config.
-const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
+// v2 batch (733–744): 743 ReDoS heuristic ('review', weight 0).
+// 736 weak randomness in security contexts (fail, weight 10).
+// 737 timing-unsafe secret comparison (fail, weight 8, medium).
+// 738 prototype pollution sinks (fail, weight 12, high).
+// 740 JWT algorithm confusion (fail, weight 12, high).
+// 744 template injection sinks (fail, weight 10, high).
+// 739 XXE parser configuration (fail, weight 10, high).
+const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, jwtAlgCheck, templateInjectionCheck, xxeConfigCheck, trustProxyCheck, unicodeIdentityCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
 
 export interface RepoScanOptions {
   allowlistPath?: string;

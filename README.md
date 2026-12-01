@@ -123,17 +123,17 @@ node dist/cli.js https://example.com --json | jq '.score, .grade'
 
 ## Example outputs
 
-Sample reports generated from the test harness (`test-harness/serve.mjs`) on 2026-11-25 — open the HTML files in a browser to see the rendered report:
+Sample reports generated from the test harness (`test-harness/serve.mjs`) on 2026-12-01 — open the HTML files in a browser to see the rendered report:
 
-- `examples/localhost-hardened-8443.html` — hardened localhost site: **81/100 (Grade B)**. 14 passed, 3 failed (SPF/DMARC/CAA, honestly absent on localhost), 1 error (no plain-HTTP listener in the harness).
-- `examples/localhost-bare-8080.html` — bare localhost site: **15/100 (Grade F)**. 3 passed, 14 failed, every finding with a plain-English fix.
+- `examples/localhost-hardened-8443.html` — hardened localhost site: **81/100 (Grade B)**. 17 passed, 3 failed (SPF/DMARC/CAA, honestly absent on localhost), 1 error (no plain-HTTP listener in the harness).
+- `examples/localhost-bare-8080.html` — bare localhost site: **1/100 (Grade F)**. 3 passed, 16 failed, 1 to review (`http2-rapid-reset` — the bare server speaks HTTP/2), every finding with a plain-English fix.
 
 To regenerate them: start the harness (`node test-harness/serve.mjs`), then run the checker against `https://localhost:8443` and `https://localhost:8080` with the harness certificate trusted (`NODE_EXTRA_CA_CERTS=test-harness/cert.pem`).
 
 ## How a check runs
 
 1. **Normalize** — the URL is forced to https, the hash stripped, the port defaulted to 443.
-2. **Four check groups run in parallel** — nothing runs first; they all fire at once, each with a 20s timeout: HTTPS redirect; headers (HSTS, CSP, framing, nosniff, referrer-policy, version-leak, cookie flags, Permissions-Policy, isolation headers, security.txt); TLS (certificate, version floor, expiry window); DNS (SPF, DMARC, CAA).
+2. **Four check groups run in parallel** — nothing runs first; they all fire at once, each with a 20s timeout: HTTPS redirect; headers (HSTS, CSP, framing, nosniff, referrer-policy, version-leak, cookie flags, Permissions-Policy, isolation headers, security.txt, GraphQL introspection, cache reflection); TLS (certificate, version floor, expiry window, HTTP/2 Rapid Reset exposure — review); DNS (SPF, DMARC, CAA).
 3. **Score** — 100 minus the weights of failed checks. A check that errors (timeout, DNS down) never counts as a vulnerability.
 4. **Report** — console summary + self-contained HTML report in `reports/`.
 
@@ -168,9 +168,12 @@ flowchart TD
 | `permissions-policy` | Permissions-Policy header present | 3 |
 | `isolation-headers` | Cross-Origin-Opener-Policy present (COEP/CORP reported as info, not scored) | 5 |
 | `security-txt` | security.txt served at /.well-known/security.txt (2xx) | 3 |
+| `graphql-introspection` | GraphQL introspection probe (one POST, boolean only) | 8 |
+| `cache-reflection` | cache-reflection (probe marker reflected in a cacheable response) | 6 |
 | `tls-cert` | Certificate validity + expiry | 12 |
 | `tls-version` | TLS 1.2+ floor | 8 |
 | `cert-expiry-window` | Leaf cert expires within 30 days (in addition to validity) | 8 |
+| `http2-rapid-reset` | HTTP/2 Rapid Reset exposure (review) | 0 |
 | `spf` | SPF TXT record | 7 |
 | `dmarc` | DMARC TXT record (enforcing policy) | 7 |
 | `caa` | CAA record (which CAs may issue for the domain) | 5 |
@@ -202,14 +205,13 @@ a plain-English fix snippet in both the console output and the HTML report.
 Test harness in `test-harness/`: two localhost servers — a hardened one and
 a bare one (no headers, version-leaking Server banner). Results:
 
-- Hardened server: **81/100 (Grade B)** — 14 passed, 3 failed (SPF/DMARC/
+- Hardened server: **81/100 (Grade B)** — 17 passed, 3 failed (SPF/DMARC/
   CAA, honestly absent on localhost — DNS records cannot be published for
   `localhost`), 1 error (no plain-HTTP listener in harness). Both targets
   pass `cert-expiry-window`: the harness cert is valid until Oct 2027, so
   the fail path is verified separately with a throwaway 5-day cert (see
   below) rather than by the harness.
-- Bare server: **15/100 (Grade F)** — 14 failed (the previous 13 plus
-  `hsts-preload`: no HSTS header at all), every finding with a fix.
+- Bare server: **1/100 (Grade F)** — 16 failed (the previous 15 plus `cache-reflection`: the probe marker is reflected in a cacheable response on the bare server), 1 to review (`http2-rapid-reset`: the bare server negotiates HTTP/2), every finding with a fix.
 
 Fail-path check for `cert-expiry-window` (throwaway, not in the harness):
 generate a 5-day cert, serve it from a scratch server, and scan it with
@@ -328,6 +330,74 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   execution, shell commands built from input, SQL string building,
   unsanitized HTML assignment). No semgrep/opengrep shell-outs; AST/taint
   is a later upgrade path.
+- **ReDoS heuristic ('review', 743)** — a hand-written parser (no regexes
+  analysing regexes) flags nested quantifiers (`(a+)+`), two or more
+  `.*` / `.+` in one group (`(.*.*)`), and overlapping alternation
+  branches (`(ab|a)`) in regex literals and `RegExp('…')` string
+  arguments. These are heuristic flags, not proven vulnerabilities, so
+  they carry the new `'review'` status: weight 0, shown separately in
+  the console / HTML / `--json` (`reviewed` count), exit code unchanged.
+- **Weak randomness in security contexts (736)** — `Math.random()`
+  feeding a security value (token, password, session id, one-time code,
+  key): assigned to a security-named variable or property, or passed as
+  an argument to a security-named function. Fail, weight 10, high. A
+  bare call with no security context on the line (dice roll, shuffle,
+  sampling) does not flag; multi-line context is out of scope.
+- **Timing-unsafe secret comparison (737)** — `==` / `===` / `!=` /
+  `!==` on a secret-named variable (token, secret, password, hash)
+  when the file has no constant-time comparison (`timingSafeEqual` /
+  `compare_digest`). Fail, weight 8, medium. A comparison against a
+  literal (undefined, null, a string, a number) does not flag; a file
+  using a constant-time comparison passes clean.
+- **Prototype pollution sinks (738)** — assignment to a dangerous
+  key (`__proto__` / `constructor` dot or bracket, `prototype`
+  bracket), a deep-merge call (`_.merge` / `extend` /
+  `defaultsDeep`) or `Object.assign` with user input, and a
+  two-level dynamic-key assignment (`obj[a][b] = v`). Fail, weight
+  12, high. A merge/assign of trusted data does not flag; numeric
+  bracket keys (a two-dimensional array) do not flag; a prototype
+  read is not an assignment; multi-line calls are out of scope.
+- **JWT algorithm confusion (740)** — an algorithm option set to
+  `none`, a verify call with no algorithms allowlist, a public key
+  used as the secret without pinning only asymmetric algorithms
+  (an HS algorithm, or no algorithm pinned at all), and a decode
+  call in a file that never verifies a token. Fail, weight 12, high.
+  A verify with an algorithms allowlist does not flag; a decode
+  beside a real verify does not flag; an HS algorithm with a proper
+  shared secret does not flag; a public key with an asymmetric-only
+  allowlist does not flag; multi-line calls are out of scope.
+- **Template injection sinks (744)** — a template literal
+  interpolating user input passed to a render/compile call (`res` /
+  EJS / Handlebars / Nunjucks / Pug / lodash), or a template string
+  built by concatenating user input. Fail, weight 10, high. Only the
+  first argument is the template source: user input in the data
+  argument does not flag, and a static template name does not flag;
+  multi-line calls are out of scope.
+- **XXE parser configuration (739)** — an XML parser called or
+  constructed with external entities / DTD processing enabled
+  (`noent`, `dtdload`, `dtdvalid`, `dtdattr`, `resolveEntities`,
+  `loadExternalDtd`, `externalEntities`, `expandEntities` set to a
+  truthy value). Fail, weight 10, high. A parser with entities
+  explicitly disabled, a safe default with no options, or safe
+  options only does not flag; internal-entity processing only
+  (`processEntities`) does not flag; multi-line calls are out of
+  scope.
+- **Trust proxy blanket-true (741)** — blanket proxy trust
+  (`app.set('trust proxy', true)`, `app.enable('trust proxy')`, or
+  `trustProxy: true` in an options object). Review, weight 0, medium.
+  A hop count, an explicit subnet list, a named value (`loopback` /
+  `linklocal` / `uniquelocal`) or disabling the setting does not flag;
+  multi-line calls are out of scope.
+- **Unicode identity comparison (742)** — `==` / `===` / `!=` /
+  `!==` on an email / username identifier (`email`, `username`,
+  `userName`, `user_name`, dotted paths, bracket keys) when the file
+  has no normalize call (`.normalize()`). Fail, weight 5, medium. A
+  comparison against a literal does not flag; a file that normalizes
+  before comparing passes clean; multi-line calls are out of scope.
+- **Review status** — `pass | fail | error | review`. A `review` finding
+  is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
+  741 follow the same contract): it never subtracts from the score, never
+  counts as a failure, and always carries its fix text.
 - **Dockerfile** — `Dockerfile` / `Dockerfile.*` files: runs as root
   (no `USER`, or `USER root`), secrets in `ENV`/`ARG` layers (judged by
   the same vendored secrets rules, same redaction), unpinned base image
@@ -354,9 +424,9 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   the same manifests the deps/license checks read (npm, PyPI, Go), so
   the SBOM and the findings always agree. No checks run in `--sbom`
   mode and no score is computed — it is an inventory, not an audit.
-- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100) and
+- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738, a verify-with-allowlist negative control for 740, a static-template render negative control for 744, an entities-disabled negative control for 739, a scoped hop-count negative control for 741, a normalize-before-compare negative control for 742) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants, 7 JWT algorithm-confusion plants, 7 template-injection plants, 6 XXE-config plants, 5 trust-proxy plants, 5 unicode-identity plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 

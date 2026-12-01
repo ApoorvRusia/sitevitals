@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sec-check · localhost · 15/100</title>
+<title>sec-check · localhost · 1/100</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
   .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
@@ -14,6 +14,7 @@
   .finding { border: 1px solid #e5e7eb; border-radius: 8px; padding: .75rem 1rem; margin-bottom: .5rem; }
   .finding.pass { opacity: .85; }
   .finding.fail { border-left: 4px solid #ef4444; }
+  .finding.review { border-left: 4px solid #eab308; }
   .finding.error { border-left: 4px solid #9ca3af; }
   .finding-head { margin-bottom: .25rem; }
   .sev { font-size: .7rem; text-transform: uppercase; padding: .1rem .4rem; border-radius: 999px; color: #fff; }
@@ -29,16 +30,16 @@
 <body>
   <div class="card">
     <div class="score-row">
-      <div class="dial">15</div>
+      <div class="dial">1</div>
       <div>
         <h1 style="margin:0">Grade F</h1>
-        <div class="meta">localhost · scanned 2026-11-25 18:20:06 UTC<br>
-        3 passed · 14 failed · 1 errors · passive checks only</div>
+        <div class="meta">localhost · scanned 2026-12-01 18:47:02 UTC<br>
+        3 passed · 16 failed · 1 to review · 1 errors · passive checks only</div>
       </div>
     </div>
   </div>
 
-  <h2>Findings (14)</h2>
+  <h2>Findings (16)</h2>
     <div class="finding fail">
       <div class="finding-head">🔴 FAIL <strong>Clickjacking protection</strong> <span class="sev medium">medium</span></div>
       <div class="detail">No X-Frame-Options header and no CSP frame-ancestors.</div>
@@ -53,6 +54,11 @@
       <div class="finding-head">🔴 FAIL <strong>Cross-origin isolation</strong> <span class="sev medium">medium</span></div>
       <div class="detail">No Cross-Origin-Opener-Policy header. COEP absent; CORP absent.</div>
       <div class="fix"><span class="fix-label">Fix →</span> <code>Send: Cross-Origin-Opener-Policy: same-origin (add Cross-Origin-Embedder-Policy: require-corp once all subresources carry CORP or CORS).</code></div>
+    </div>
+    <div class="finding fail">
+      <div class="finding-head">🔴 FAIL <strong>Cache reflection</strong> <span class="sev medium">medium</span></div>
+      <div class="detail">A unique probe marker sent in the request was reflected in the response body, and the response is cacheable (Cache-Control: public) — a shared cache can serve one user&#39;s reflected input to another.</div>
+      <div class="fix"><span class="fix-label">Fix →</span> <code>Do not reflect unkeyed request input in a cacheable response: send Cache-Control: private, no-store for responses that echo request input, and make the cache key cover any input the response reflects (or strip the reflected parameter).</code></div>
     </div>
     <div class="finding fail">
       <div class="finding-head">🔴 FAIL <strong>Cookie flags</strong> <span class="sev medium">medium</span></div>
@@ -109,6 +115,17 @@
       <div class="detail">No Content-Security-Policy header.</div>
       <div class="fix"><span class="fix-label">Fix →</span> <code>Start with: Content-Security-Policy: default-src &#39;self&#39;; and tighten per resource type.</code></div>
     </div>
+    <div class="finding fail">
+      <div class="finding-head">🔴 FAIL <strong>GraphQL introspection</strong> <span class="sev high">high</span></div>
+      <div class="detail">GraphQL introspection is enabled at /graphql — the schema is exposed to anyone who asks.</div>
+      <div class="fix"><span class="fix-label">Fix →</span> <code>Disable introspection in production (e.g. Apollo Server: introspection: false; Yoga: disable introspection via the plugin) and serve the schema only to authenticated tooling.</code></div>
+    </div>
+  <h2>Needs review (1) — heuristic flags, not failures, unscored</h2>
+    <div class="finding review">
+      <div class="finding-head">🟡 REVIEW <strong>HTTP/2 Rapid Reset exposure</strong> <span class="sev medium">medium</span></div>
+      <div class="detail">Server negotiates HTTP/2 (ALPN h2) — the exposure surface for the Rapid Reset attack (CVE-2023-44487). This is an exposure indicator only, not proof of vulnerability.</div>
+      <div class="fix"><span class="fix-label">Fix →</span> <code>Keep the HTTP/2 stack patched against CVE-2023-44487 (Rapid Reset) and make sure the server rate-limits stream resets; disable HTTP/2 if the site does not need it.</code></div>
+    </div>
   <h2>Could not run (1)</h2>
     <div class="finding error">
       <div class="finding-head">⚪ ERROR <strong>HTTP → HTTPS redirect</strong></div>
@@ -118,12 +135,12 @@
   <details class="passes"><summary>Passed checks (3)</summary>
     <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>Certificate validity</strong></div>
-      <div class="detail">Valid certificate for localhost; expires in 335 days (Oct 26 18:44:33 2027 GMT).</div>
+      <div class="detail">Valid certificate for localhost; expires in 365 days (Dec  1 18:40:19 2027 GMT).</div>
       
     </div>
     <div class="finding pass">
       <div class="finding-head">🟢 PASS <strong>Certificate expiry window</strong></div>
-      <div class="detail">Certificate for localhost expires in 335 days (Oct 26 18:44:33 2027 GMT) — outside the 30-day renewal window.</div>
+      <div class="detail">Certificate for localhost expires in 365 days (Dec  1 18:40:19 2027 GMT) — outside the 30-day renewal window.</div>
       
     </div>
     <div class="finding pass">

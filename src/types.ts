@@ -2,7 +2,9 @@
 // (dns, headers, https, tls) — one file per group, not one per check id.
 // Passive checks only — no scans, no payloads.
 
-export type CheckStatus = 'pass' | 'fail' | 'error';
+export type CheckStatus = 'pass' | 'fail' | 'error' | 'review';
+// 'review' (743): a heuristic flag a human should judge — counts as
+// neither pass nor fail, weight 0, never affects the score or exit code.
 export type Severity = 'low' | 'medium' | 'high';
 
 export interface CheckResult {

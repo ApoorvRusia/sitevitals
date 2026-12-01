@@ -76,6 +76,7 @@ async function runUrlCli(args: string[], jsonMode: boolean): Promise<void> {
           passed: score.passed,
           failed: score.failed,
           errors: score.errors,
+          reviewed: score.reviewed,
           results: scan.results,
           report: filePath,
         },
@@ -87,12 +88,12 @@ async function runUrlCli(args: string[], jsonMode: boolean): Promise<void> {
     return;
   }
 
-  const icon = (r: (typeof scan.results)[number]) => (r.status === 'pass' ? '🟢' : r.status === 'fail' ? '🔴' : '⚪');
+  const icon = (r: (typeof scan.results)[number]) => (r.status === 'pass' ? '🟢' : r.status === 'fail' ? '🔴' : r.status === 'review' ? '🟡' : '⚪');
   for (const r of scan.results) {
     console.log(`${icon(r)} ${r.name.padEnd(28)} ${r.status.toUpperCase().padEnd(6)} ${r.detail}`);
-    if (r.status === 'fail' && r.fix) console.log(`    Fix → ${r.fix}`);
+    if ((r.status === 'fail' || r.status === 'review') && r.fix) console.log(`    Fix → ${r.fix}`);
   }
-  console.log(`\nScore: ${score.score}/100 (Grade ${score.grade}) — ${score.passed} passed, ${score.failed} failed, ${score.errors} errors`);
+  console.log(`\nScore: ${score.score}/100 (Grade ${score.grade}) — ${score.passed} passed, ${score.failed} failed, ${score.reviewed} to review, ${score.errors} errors`);
   console.log(`Report: ${filePath}`);
   applyScoreExitCode(score.score, minScoreFrom(args));
 }
@@ -173,6 +174,7 @@ async function runRepoCli(args: string[], jsonMode: boolean): Promise<void> {
           passed: score.passed,
           failed: score.failed,
           errors: score.errors,
+          reviewed: score.reviewed,
           results: scan.results,
           report: filePath,
         },
@@ -184,13 +186,13 @@ async function runRepoCli(args: string[], jsonMode: boolean): Promise<void> {
     return;
   }
 
-  const icon = (r: (typeof scan.results)[number]) => (r.status === 'pass' ? '🟢' : r.status === 'fail' ? '🔴' : '⚪');
+  const icon = (r: (typeof scan.results)[number]) => (r.status === 'pass' ? '🟢' : r.status === 'fail' ? '🔴' : r.status === 'review' ? '🟡' : '⚪');
   for (const r of scan.results) {
     const where = r.file ? ` ${r.file}${r.line !== undefined ? `:${r.line}` : ''}` : '';
     console.log(`${icon(r)} ${r.name.padEnd(28)} ${r.status.toUpperCase().padEnd(6)} ${r.detail}${where}`);
-    if (r.status === 'fail' && r.fix) console.log(`    Fix → ${r.fix}`);
+    if ((r.status === 'fail' || r.status === 'review') && r.fix) console.log(`    Fix → ${r.fix}`);
   }
-  console.log(`\nScore: ${score.score}/100 (Grade ${score.grade}) — ${score.passed} passed, ${score.failed} failed, ${score.errors} errors — ${scan.filesScanned} files scanned${scan.filesSkipped ? `, ${scan.filesSkipped} skipped` : ''}${scan.hitFileCap ? ' — FILE CAP HIT' : ''}`);
+  console.log(`\nScore: ${score.score}/100 (Grade ${score.grade}) — ${score.passed} passed, ${score.failed} failed, ${score.reviewed} to review, ${score.errors} errors — ${scan.filesScanned} files scanned${scan.filesSkipped ? `, ${scan.filesSkipped} skipped` : ''}${scan.hitFileCap ? ' — FILE CAP HIT' : ''}`);
   console.log(`Report: ${filePath}`);
   applyScoreExitCode(score.score, minScoreFrom(args));
 }

@@ -21,7 +21,7 @@ CAA, security.txt, cert expiry window, HSTS preload.
   `tls.ts` (certificate, TLS version).
 - `src/repo/` — repo scanning (`repo` subcommand): `scanner.ts` (tree
   walk + caps), `orchestrator.ts`, `scorer.ts` (repo weights), `report.ts`,
-  `allowlist.ts`, `checks/` (one module per area: secrets, deps, injection).
+  `allowlist.ts`, `checks/` (one module per area: secrets, deps, injection, redos, math-random, timing-unsafe, dockerfile, licenses, ci checks).
 - `src/orchestrator.ts` — URL normalization, parallel runs, 20s timeouts.
   Returns `{ target, hostname, scannedAt, results[] }`.
 - `src/scorer.ts` — weights table (tune here, not in check logic).
@@ -31,8 +31,10 @@ CAA, security.txt, cert expiry window, HSTS preload.
 - `src/cli.ts` — console summary + HTML report; `--json` prints pure JSON
   on stdout (`{ tool, version, target, hostname, scannedAt, score, grade,
   passed, failed, errors, results[], report }`) and still writes the HTML.
-- Check result shape: `{ id, name, status: pass|fail|error,
-  severity: low|medium|high, detail, fix? }`.
+- Check result shape: `{ id, name, status: pass|fail|error|review,
+  severity: low|medium|high, detail, fix? }`. `review` (743) is a
+  human-judgement flag: weight 0, shown separately in console / HTML /
+  `--json` (`reviewed` count), never scored, exit code unchanged.
 
 ## How to run / test / verify
 
@@ -44,10 +46,10 @@ NODE_EXTRA_CA_CERTS=test-harness/cert.pem node dist/cli.js https://localhost:844
 ```
 
 Acceptance (must hold after every change): hardened = 81/100 (B) —
-14 passed, 3 failed (SPF/DMARC/CAA, honestly absent on localhost — DNS
+17 passed, 3 failed (SPF/DMARC/CAA, honestly absent on localhost — DNS
 records cannot be published for `localhost`), 1 error (no plain-HTTP
-listener in the harness); bare = 15/100 (F) — 3 passed, 14 failed (the
-previous 13 plus `hsts-preload`), every finding with a fix. Both pass
+listener in the harness); bare = 1/100 (F) — 3 passed, 16 failed (the
+previous 15 plus `cache-reflection`), 1 to review (`http2-rapid-reset` — the bare server negotiates HTTP/2), every finding with a fix. Both pass
 `cert-expiry-window` (shared harness cert, valid until Oct 2027); the
 window fail path is verified with a throwaway 5-day cert as documented
 in the README. The cert-trust step is required:
@@ -65,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each + 6 XXE-config plants as `fail`, weight 10 each + 5 trust-proxy plants as `review`, weight 0 each + 5 unicode-identity plants as `fail`, weight 5 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
@@ -87,6 +89,72 @@ records the two this slice is verified against).
 Injection (JS/TS): hand-written regex patterns — dynamic code execution,
 shell commands built from input, SQL string building, unsanitized HTML;
 no semgrep/opengrep shell-outs, AST/taint is a later upgrade path.
+
+Weak randomness (736, JS/TS): the weak-RNG call feeding a security
+value — assigned to a security-named variable/property, or passed as an
+argument to a security-named function. Fail, weight 10, high. A bare
+call with no security context on the line does not flag (the clean
+fixture carries a dice-roll negative control); multi-line context is
+out of scope.
+
+Prototype pollution (738, JS/TS): assignment to a dangerous key
+(`__proto__` / `constructor` dot or bracket, `prototype` bracket),
+a deep-merge call or `Object.assign` with user input, and a
+two-level dynamic-key assignment. Fail, weight 12, high. A merge /
+assign of trusted data does not flag (the clean fixture carries a
+literal-assign negative control); numeric bracket keys do not flag;
+a prototype read is not an assignment; multi-line calls are out
+of scope.
+
+JWT algorithm confusion (740, JS/TS): an algorithm option set to
+none, a verify call with no algorithms allowlist, a public key
+used as the secret without pinning only asymmetric algorithms, and
+a decode call in a file that never verifies a token. Fail, weight
+12, high. A verify with an algorithms allowlist does not flag (the
+clean fixture carries a verify-with-allowlist negative control);
+a decode beside a real verify does not flag; an HS algorithm with
+a proper shared secret does not flag; multi-line calls are out
+of scope.
+
+Template injection (744, JS/TS): a template literal interpolating
+user input passed to a render/compile call (res / EJS / Handlebars /
+Nunjucks / Pug / lodash), or a template string built by concatenating
+user input. Fail, weight 10, high. Only the first argument is the
+template source: user input in the data argument does not flag (the
+clean fixture carries a static-template render negative control);
+a static template name does not flag; a template built from user
+input on an earlier line and rendered by name is out of scope;
+multi-line calls are out of scope.
+
+XXE parser configuration (739, JS/TS): an XML parser called or
+constructed with external entities / DTD processing enabled
+(libxmljs noent / dtdload / dtdvalid / dtdattr, or a generic
+resolveEntities / loadExternalDtd / externalEntities /
+expandEntities option set to a truthy value). Fail, weight 10, high.
+A parser with entities explicitly disabled, a safe default with no
+options, or safe options only does not flag (the clean fixture
+carries an entities-disabled negative control); internal-entity
+processing only (processEntities) does not flag; an options object
+built on an earlier line and passed by name is out of scope;
+multi-line calls are out of scope.
+
+Trust proxy blanket-true (741, JS/TS): blanket proxy trust (the
+Express setter with the blanket value, the Express enable call for
+the same setting, or an options-object key carrying the blanket
+value). Review, weight 0, medium — a human judges each flag, since
+blanket trust is often intentional behind a load balancer. A hop
+count, an explicit subnet list, a named value or disabling the
+setting does not flag (the clean fixture carries a scoped hop-count
+negative control); multi-line calls are out of scope.
+
+Unicode identity comparison (742, JS/TS): an identity comparison
+(`==` / `===` / `!=` / `!==`) on an email / username identifier
+when the file has no normalize call. Fail, weight 5, medium. A
+comparison against a literal does not flag; a file that normalizes
+before comparing passes clean (the clean fixture carries a
+normalize-before-compare negative control); multi-line calls are out
+of scope.
+
 Working tree only — no git-history scanning. Local
 path only — no cloning. OSV deps check is fixture-verified locally
 (`--osv-fixture`); the live API path is separate code and OSV failure is
