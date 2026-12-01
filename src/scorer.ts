@@ -17,6 +17,7 @@ export const WEIGHTS: Record<string, number> = {
   'security-txt': 3,
   'graphql-introspection': 8,
   'cache-reflection': 6,
+  'http2-rapid-reset': 0, // review-only (734), never scored
   'tls-cert': 12,
   'tls-version': 8,
   'cert-expiry-window': 8,
