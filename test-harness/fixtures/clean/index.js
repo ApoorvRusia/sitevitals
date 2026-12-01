@@ -55,4 +55,9 @@ const libxmljs = require('libxmljs');
 const xmlDoc = libxmljs.parseXmlString(xml, { noent: false });
 const safeXml = libxmljs.parseXml(xml, { trim: true });
 
-module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting, xmlDoc, safeXml };
+// Trust-proxy negative control (741): a scoped hop count must not
+// flag — only the blanket value is a review flag.
+const proxyApp = { set: function () {} };
+proxyApp.set('trust proxy', 1);
+
+module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting, xmlDoc, safeXml, proxyApp };
