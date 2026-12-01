@@ -60,4 +60,11 @@ const safeXml = libxmljs.parseXml(xml, { trim: true });
 const proxyApp = { set: function () {} };
 proxyApp.set('trust proxy', 1);
 
-module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting, xmlDoc, safeXml, proxyApp };
+// Unicode-identity negative control (742): normalizing before
+// comparing must not flag — the narrow rule only fires when the
+// file has no normalize call.
+function safeEmailsMatch(a, b) {
+  return a.normalize('NFC') === b.normalize('NFC');
+}
+
+module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting, xmlDoc, safeXml, proxyApp, safeEmailsMatch };

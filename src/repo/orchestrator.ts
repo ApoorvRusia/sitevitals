@@ -18,6 +18,7 @@ import { jwtAlgCheck } from './checks/jwt-alg.js';
 import { templateInjectionCheck } from './checks/template-injection.js';
 import { xxeConfigCheck } from './checks/xxe-config.js';
 import { trustProxyCheck } from './checks/trust-proxy.js';
+import { unicodeIdentityCheck } from './checks/unicode-identity.js';
 import { dockerfileCheck } from './checks/dockerfile.js';
 import { licensesCheck } from './checks/licenses.js';
 import { ciConfigCheck } from './checks/cichecks.js';
@@ -33,7 +34,7 @@ import { ciConfigCheck } from './checks/cichecks.js';
 // 740 JWT algorithm confusion (fail, weight 12, high).
 // 744 template injection sinks (fail, weight 10, high).
 // 739 XXE parser configuration (fail, weight 10, high).
-const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, jwtAlgCheck, templateInjectionCheck, xxeConfigCheck, trustProxyCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
+const MODULES: RepoCheckModule[] = [secretsCheck, depsCheck, injectionCheck, redosCheck, mathRandomCheck, timingUnsafeCheck, prototypePollutionCheck, jwtAlgCheck, templateInjectionCheck, xxeConfigCheck, trustProxyCheck, unicodeIdentityCheck, dockerfileCheck, licensesCheck, ciConfigCheck];
 
 export interface RepoScanOptions {
   allowlistPath?: string;

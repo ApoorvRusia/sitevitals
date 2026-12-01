@@ -161,4 +161,24 @@ app.set('trust proxy', ['10.0.0.0/8', '172.16.0.0/12']);
 app.set('trust proxy', false);
 const scoped = fastify({ trustProxy: ['10.0.0.0/8'] });
 
+// Unicode-identity plants (742): identity comparisons on email /
+// username identifiers in a file with no normalize call — the narrow
+// rule (identity comparisons only, only when the file has no
+// normalize call) must flag each one.
+if (email === storedEmail) { return true; }
+if (username == inputUsername) { return true; }
+if (user.email !== account.email) { return true; }
+if (userEmail != expectedEmail) { return true; }
+if (req.body.username === dbUsername) { return true; }
+
+// Near-misses (742): comparisons that must not flag — a number, a
+// literal-to-literal comparison, an identity value against a literal,
+// a length against a number, and an identity value against an empty
+// string literal.
+if (count === 5) { return true; }
+if ('a' === 'b') { return true; }
+if (email === 'admin@example.com') { return true; }
+const nameLengthOk = password.length === 8;
+if (username !== '') { return true; }
+
 module.exports = { fn, jsx };

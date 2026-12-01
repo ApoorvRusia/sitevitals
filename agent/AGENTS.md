@@ -67,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each + 6 XXE-config plants as `fail`, weight 10 each + 5 trust-proxy plants as `review`, weight 0 each); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each + 6 XXE-config plants as `fail`, weight 10 each + 5 trust-proxy plants as `review`, weight 0 each + 5 unicode-identity plants as `fail`, weight 5 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
@@ -146,6 +146,14 @@ blanket trust is often intentional behind a load balancer. A hop
 count, an explicit subnet list, a named value or disabling the
 setting does not flag (the clean fixture carries a scoped hop-count
 negative control); multi-line calls are out of scope.
+
+Unicode identity comparison (742, JS/TS): an identity comparison
+(`==` / `===` / `!=` / `!==`) on an email / username identifier
+when the file has no normalize call. Fail, weight 5, medium. A
+comparison against a literal does not flag; a file that normalizes
+before comparing passes clean (the clean fixture carries a
+normalize-before-compare negative control); multi-line calls are out
+of scope.
 
 Working tree only — no git-history scanning. Local
 path only — no cloning. OSV deps check is fixture-verified locally

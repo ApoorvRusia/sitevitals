@@ -65,6 +65,8 @@ export const REPO_WEIGHTS: Record<string, number> = {
   // 741 trust-proxy blanket-true ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'trust-proxy-blanket': 0,
+  // 742 unicode identity comparison (fail, weight 5, medium):
+  'unicode-identity': 5,
   // 743 ReDoS heuristic ('review' status — weight 0 by design, listed
   // explicitly so the finding is never silently scored at the fallback):
   'redos-nested-quantifier': 0,
