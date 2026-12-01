@@ -49,4 +49,10 @@ function renderGreeting(user) {
   return ejs.render(`Hello ${user.name}`, {});
 }
 
-module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting };
+// XXE negative control (739): a parser with entities explicitly
+// disabled, and a parse with safe options only, must not flag.
+const libxmljs = require('libxmljs');
+const xmlDoc = libxmljs.parseXmlString(xml, { noent: false });
+const safeXml = libxmljs.parseXml(xml, { trim: true });
+
+module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting, xmlDoc, safeXml };

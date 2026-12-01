@@ -371,6 +371,15 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   first argument is the template source: user input in the data
   argument does not flag, and a static template name does not flag;
   multi-line calls are out of scope.
+- **XXE parser configuration (739)** — an XML parser called or
+  constructed with external entities / DTD processing enabled
+  (`noent`, `dtdload`, `dtdvalid`, `dtdattr`, `resolveEntities`,
+  `loadExternalDtd`, `externalEntities`, `expandEntities` set to a
+  truthy value). Fail, weight 10, high. A parser with entities
+  explicitly disabled, a safe default with no options, or safe
+  options only does not flag; internal-entity processing only
+  (`processEntities`) does not flag; multi-line calls are out of
+  scope.
 - **Review status** — `pass | fail | error | review`. A `review` finding
   is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
   741 follow the same contract): it never subtracts from the score, never
@@ -401,9 +410,9 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   the same manifests the deps/license checks read (npm, PyPI, Go), so
   the SBOM and the findings always agree. No checks run in `--sbom`
   mode and no score is computed — it is an inventory, not an audit.
-- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738, a verify-with-allowlist negative control for 740, a static-template render negative control for 744) and
+- **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100, including a benign dice-roll negative control for 736, a timingSafeEqual negative control for 737, a literal-assign / numeric-bracket negative control for 738, a verify-with-allowlist negative control for 740, a static-template render negative control for 744, an entities-disabled negative control for 739) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants, 7 JWT algorithm-confusion plants, 7 template-injection plants; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants, 5 weak-randomness plants, 4 timing-unsafe plants, 5 prototype-pollution plants, 7 JWT algorithm-confusion plants, 7 template-injection plants, 6 XXE-config plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 
