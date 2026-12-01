@@ -491,8 +491,8 @@
                 <a class="btn btn-ghost" href="#scan">Try the scan demo</a>
               </div>
           <div class="hero-stats">
-                <div class="hstat"><b>18</b><span>URL checks</span></div>
-                <div class="hstat"><b>7</b><span>Repo scan areas</span></div>
+                <div class="hstat"><b>21</b><span>URL checks</span></div>
+                <div class="hstat"><b>16</b><span>Repo scan areas</span></div>
                 <div class="hstat"><b><em>0</em></b><span>Runtime deps</span></div>
                 <div class="hstat"><b>100<em>pt</em></b><span>Score scale</span></div>
               </div>
@@ -753,14 +753,17 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
           "HSTS preload eligibility": "Add the preload directive once HSTS is on every subdomain",
           "Referrer-Policy": "Add: Referrer-Policy: strict-origin-when-cross-origin",
           "Permissions-Policy": "Add: Permissions-Policy: camera=(), microphone=(), geolocation=()",
-          "security.txt": "Publish /.well-known/security.txt with a contact"
+          "security.txt": "Publish /.well-known/security.txt with a contact",
+          "GraphQL introspection": "Disable introspection in production (or require auth for it)",
+          "Cache reflection": "Do not reflect unkeyed input into cacheable responses; mark them private/no-store",
+          "HTTP/2 Rapid Reset exposure": "Keep the HTTP/2 stack patched against CVE-2023-44487 and rate-limit stream resets"
         };
         var SCANS = {
           hardened: {
             label: "https://localhost:8443 — hardened harness (published sample)",
             fails: ["SPF record", "DMARC record", "CAA record"],
             errors: ["HTTP → HTTPS redirect"],
-            counts: "14 passed · 3 failed · 1 error (not scored)",
+            counts: "17 passed · 3 failed · 1 error (not scored)",
             score: 81, grade: "B", cmd: "node dist/cli.js https://localhost:8443"
           },
           bare: {
@@ -770,7 +773,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
                      n !== "Cert expires within 30 days" && n !== "HTTP → HTTPS redirect";
             }),
             errors: ["HTTP → HTTPS redirect"],
-            counts: "3 passed · 14 failed · 1 error (not scored)",
+            counts: "3 passed · 17 failed · 1 error (not scored)",
             score: 15, grade: "F", cmd: "node dist/cli.js https://localhost:8080"
           }
         };
