@@ -45,4 +45,18 @@ function rollDice() {
 }
 const sample = Math.random();
 
+// Timing-unsafe comparison plants (737): a secret value compared
+// with an equality operator when the file has no constant-time
+// comparison call — one per operator.
+const isMatch = password === storedPassword;
+const looseMatch = password == inputPassword;
+const hashDiffers = storedHash != computedHash;
+const tokenDiffers = apiToken !== userToken;
+
+// Near-misses (737): comparisons that must not flag — against a
+// literal, a length against a number, and a non-secret variable.
+if (token === undefined) { requestLogin(); }
+const lengthOk = password.length === 8;
+if (username === 'admin') { showAdmin(); }
+
 module.exports = { fn, jsx };
