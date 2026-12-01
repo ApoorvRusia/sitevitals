@@ -31,8 +31,10 @@ CAA, security.txt, cert expiry window, HSTS preload.
 - `src/cli.ts` — console summary + HTML report; `--json` prints pure JSON
   on stdout (`{ tool, version, target, hostname, scannedAt, score, grade,
   passed, failed, errors, results[], report }`) and still writes the HTML.
-- Check result shape: `{ id, name, status: pass|fail|error,
-  severity: low|medium|high, detail, fix? }`.
+- Check result shape: `{ id, name, status: pass|fail|error|review,
+  severity: low|medium|high, detail, fix? }`. `review` (743) is a
+  human-judgement flag: weight 0, shown separately in console / HTML /
+  `--json` (`reviewed` count), never scored, exit code unchanged.
 
 ## How to run / test / verify
 
@@ -65,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access

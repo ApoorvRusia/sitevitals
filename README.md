@@ -328,6 +328,17 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   execution, shell commands built from input, SQL string building,
   unsanitized HTML assignment). No semgrep/opengrep shell-outs; AST/taint
   is a later upgrade path.
+- **ReDoS heuristic ('review', 743)** — a hand-written parser (no regexes
+  analysing regexes) flags nested quantifiers (`(a+)+`), two or more
+  `.*` / `.+` in one group (`(.*.*)`), and overlapping alternation
+  branches (`(ab|a)`) in regex literals and `RegExp('…')` string
+  arguments. These are heuristic flags, not proven vulnerabilities, so
+  they carry the new `'review'` status: weight 0, shown separately in
+  the console / HTML / `--json` (`reviewed` count), exit code unchanged.
+- **Review status** — `pass | fail | error | review`. A `review` finding
+  is a human-judgement flag (ReDoS now; Rapid Reset 734 and trust-proxy
+  741 follow the same contract): it never subtracts from the score, never
+  counts as a failure, and always carries its fix text.
 - **Dockerfile** — `Dockerfile` / `Dockerfile.*` files: runs as root
   (no `USER`, or `USER root`), secrets in `ENV`/`ARG` layers (judged by
   the same vendored secrets rules, same redaction), unpinned base image
@@ -356,7 +367,7 @@ node dist/cli.js repo ./my-project --sbom --sbom-out sbom.json
   mode and no score is computed — it is an inventory, not an audit.
 - **Fixtures** — `test-harness/fixtures/clean/` (expected 100/100) and
   `test-harness/fixtures/dirty/` (planted secrets, a vulnerable lodash,
-  every injection pattern; all fake values, never real credentials).
+  every injection pattern, 4 ReDoS plants; all fake values, never real credentials).
 
 ### Legal 6 / agent guardrails — repo slice
 

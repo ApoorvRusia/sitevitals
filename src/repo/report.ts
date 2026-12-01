@@ -11,9 +11,9 @@ function esc(s: string): string {
 }
 
 const statusBadge = (r: RepoFinding) =>
-  r.status === 'pass' ? '🟢 PASS' : r.status === 'fail' ? '🔴 FAIL' : '⚪ ERROR';
+  r.status === 'pass' ? '🟢 PASS' : r.status === 'fail' ? '🔴 FAIL' : r.status === 'review' ? '🟡 REVIEW' : '⚪ ERROR';
 
-const sevTag = (r: RepoFinding) => (r.status === 'fail' ? ` <span class="sev ${r.severity}">${r.severity}</span>` : '');
+const sevTag = (r: RepoFinding) => (r.status === 'fail' || r.status === 'review' ? ` <span class="sev ${r.severity}">${r.severity}</span>` : '');
 
 function locationLine(r: RepoFinding): string {
   if (r.packageName) {
@@ -30,6 +30,7 @@ function locationLine(r: RepoFinding): string {
 
 export function renderRepoReport(scan: RepoScanOutput, score: Score): string {
   const fails = scan.results.filter((r) => r.status === 'fail').sort((a, b) => b.severity.localeCompare(a.severity));
+  const reviews = scan.results.filter((r) => r.status === 'review');
   const errors = scan.results.filter((r) => r.status === 'error');
   const passes = scan.results.filter((r) => r.status === 'pass');
 
@@ -60,6 +61,7 @@ export function renderRepoReport(scan: RepoScanOutput, score: Score): string {
   .finding { border: 1px solid #e5e7eb; border-radius: 8px; padding: .75rem 1rem; margin-bottom: .5rem; }
   .finding.pass { opacity: .85; }
   .finding.fail { border-left: 4px solid #ef4444; }
+  .finding.review { border-left: 4px solid #eab308; }
   .finding.error { border-left: 4px solid #9ca3af; }
   .finding-head { margin-bottom: .25rem; }
   .sev { font-size: .7rem; text-transform: uppercase; padding: .1rem .4rem; border-radius: 999px; color: #fff; }
@@ -80,12 +82,13 @@ export function renderRepoReport(scan: RepoScanOutput, score: Score): string {
       <div>
         <h1 style="margin:0">Grade ${score.grade}</h1>
         <div class="meta">${esc(scan.target)} · scanned ${esc(scan.scannedAt.replace('T', ' ').slice(0, 19))} UTC<br>
-        ${score.passed} passed · ${score.failed} failed · ${score.errors} errors · ${scan.filesScanned} files scanned${scan.filesSkipped ? `, ${scan.filesSkipped} skipped` : ''}${scan.hitFileCap ? ' · FILE CAP HIT' : ''} · report only, no fixes applied</div>
+        ${score.passed} passed · ${score.failed} failed · ${score.reviewed} to review · ${score.errors} errors · ${scan.filesScanned} files scanned${scan.filesSkipped ? `, ${scan.filesSkipped} skipped` : ''}${scan.hitFileCap ? ' · FILE CAP HIT' : ''} · report only, no fixes applied</div>
       </div>
     </div>
   </div>
 
   ${fails.length ? `<h2>Findings (${fails.length})</h2>` + fails.map((r) => row(r, true)).join('') : '<h2>No failing findings 🎉</h2>'}
+  ${reviews.length ? `<h2>Needs review (${reviews.length}) — heuristic flags, not failures, unscored</h2>` + reviews.map((r) => row(r, true)).join('') : ''}
   ${errors.length ? `<h2>Could not run (${errors.length})</h2>` + errors.map((r) => row(r, false)).join('') : ''}
   <details class="passes"><summary>Passed checks (${passes.length})</summary>${passes.map((r) => row(r, false)).join('')}</details>
 
