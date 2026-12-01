@@ -99,4 +99,27 @@ jwt.verify(token, publicKey, { algorithms: ['RS256'] });
 jwt.sign(payload, secret, { algorithm: 'HS256' });
 const peeked = jwt.decode(token);
 
+// Template-injection plants (744): one per sink shape — a template
+// literal interpolating user input passed to a render/compile call
+// (one per engine), and a template string built by concatenating
+// user input.
+ejs.render(`Hello ${req.body.name}`, {});
+Handlebars.compile(`Welcome ${req.query.user}`);
+nunjucks.renderString(`Hi ${req.params.name}`, {});
+pug.compile(`p Hello ${userInput}`);
+_.template(`Hello ${req.body.name}`);
+res.render(`Hello ${req.body.name}`, {});
+ejs.render('Hello ' + req.body.name, {});
+
+// Near-misses (744): renders that must not flag — a static template
+// name with user input only in the data object, a template literal
+// with no interpolation, an interpolation of a non-user-input
+// variable, a template literal with user input but no render call,
+// and a compile of a template literal with a plain variable.
+res.render('profile', { name: req.body.name });
+ejs.render(`Hello world`, {});
+ejs.render(`Hello ${user.name}`, {});
+const html = `Hello ${req.body.name}`;
+handlebars.compile(`Hello ${name}`);
+
 module.exports = { fn, jsx };

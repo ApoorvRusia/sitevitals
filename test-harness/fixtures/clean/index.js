@@ -37,4 +37,16 @@ function peekToken(token) {
   return jwt.decode(token);
 }
 
-module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken };
+// Template-injection negative control (744): a render call with a
+// static template name and user input only in the data object, and
+// a template literal interpolating a non-user-input variable, must
+// not flag — only the template argument itself is judged.
+const ejs = require('ejs');
+function renderProfile(req, res) {
+  return ejs.render('profile', { name: req.body.name });
+}
+function renderGreeting(user) {
+  return ejs.render(`Hello ${user.name}`, {});
+}
+
+module.exports = { add, greeting, passwordsMatch, merged, grid, verifyToken, peekToken, renderProfile, renderGreeting };

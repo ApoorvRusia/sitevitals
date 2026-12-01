@@ -67,7 +67,7 @@ node dist/cli.js repo .   # dogfood: must be 0 findings (root allowlist covers t
 
 Acceptance (repo): clean fixture = 100/100 (A), zero findings; dirty
 fixture flags every plant (secrets + vulnerable lodash + every injection
-pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each); dogfood on this repo = 0 findings; reports never print a secret
+pattern + 4 ReDoS plants as `review`, weight 0 + 5 weak-randomness plants as `fail`, weight 10 each + 4 timing-unsafe plants as `fail`, weight 8 each + 5 prototype-pollution plants as `fail`, weight 12 each + 7 JWT algorithm-confusion plants as `fail`, weight 12 each + 7 template-injection plants as `fail`, weight 10 each); dogfood on this repo = 0 findings; reports never print a secret
 value (rule id + file + line + redacted preview only); found secrets are
 never verified live. Secrets rules are the vendored Gitleaks defaults
 (`src/repo/rules/secrets.json`, MIT, attributed) — 19 rules: AWS access
@@ -115,6 +115,16 @@ clean fixture carries a verify-with-allowlist negative control);
 a decode beside a real verify does not flag; an HS algorithm with
 a proper shared secret does not flag; multi-line calls are out
 of scope.
+
+Template injection (744, JS/TS): a template literal interpolating
+user input passed to a render/compile call (res / EJS / Handlebars /
+Nunjucks / Pug / lodash), or a template string built by concatenating
+user input. Fail, weight 10, high. Only the first argument is the
+template source: user input in the data argument does not flag (the
+clean fixture carries a static-template render negative control);
+a static template name does not flag; a template built from user
+input on an earlier line and rendered by name is out of scope;
+multi-line calls are out of scope.
 
 Working tree only — no git-history scanning. Local
 path only — no cloning. OSV deps check is fixture-verified locally
