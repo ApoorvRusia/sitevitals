@@ -18,7 +18,7 @@
 <h3 align="center"><a href="https://apoorvrusia.github.io/sitevitals/"><ins>See it live</ins></a> &nbsp;·&nbsp; <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><ins>Watch the 90-second demo →</ins></a></h3>
 
 <p align="center">
-  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals demo: URL mode against a hardened site scoring 81/B and a bare site scoring 15/F, repo mode, and the agent-first JSON + exit-code contract" width="860" /></a>
+  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals demo: URL mode against a hardened site scoring 86/B and a bare site scoring 28/F, repo mode, and the agent-first JSON + exit-code contract" width="860" /></a>
 </p>
 
 ## Features
@@ -35,7 +35,7 @@ HTTPS redirect, security headers, cookie flags, TLS, and DNS — 21 checks, scor
 
 </td>
 <td width="50%">
-  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals URL mode scoring a hardened site 81/B and a bare site 15/F" width="100%" /></a>
+  <a href="https://apoorvrusia.github.io/sitevitals/demo.mp4"><img src="docs/demo-poster.jpg" alt="SiteVitals URL mode scoring a hardened site 86/B and a bare site 28/F" width="100%" /></a>
 </td>
 </tr>
 <tr>
