@@ -547,7 +547,7 @@
                 <button class="sim-btn" type="button" id="btnBare">Bare harness site <span class="sc">15 · F</span></button>
                 <button class="sim-btn" type="button" id="btnRepo">Clean repo fixture <span class="sc">100 · A</span></button>
               </div>
-              <p class="sim-note">Demo playback of the published samples — hardened 81/B and bare 15/F from the project's sample reports, clean repo fixture 100/A. The real CLI runs against your own site or repo.</p>
+              <p class="sim-note">Demo playback of the published samples — hardened 86/B and bare 28/F from the project's sample reports, clean repo fixture 100/A. The real CLI runs against your own site or repo.</p>
             </div>
             <div class="sim-right">
               <div class="sim-log" id="simLog" aria-live="polite">
@@ -695,26 +695,26 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
 
         /* ---------------- data (from the published SiteVitals checks) ---------------- */
         var URL_CHECKS = [
-          { name: "Strict-Transport-Security", w: 12, d: "Forces HTTPS for every future visit" },
-          { name: "Content-Security-Policy", w: 12, d: "Controls which scripts and resources may load" },
-          { name: "Certificate validity + expiry", w: 12, d: "Cert is valid, trusted, and not expired" },
-          { name: "HTTP → HTTPS redirect", w: 10, d: "Plain HTTP upgrades to HTTPS automatically" },
-          { name: "Clickjacking protection", w: 8, d: "X-Frame-Options / frame-ancestors blocks framing" },
-          { name: "TLS 1.2+ floor", w: 8, d: "No TLS 1.0 / 1.1 handshakes accepted" },
-          { name: "Cert expires within 30 days", w: 8, d: "Early warning before the cert lapses" },
-          { name: "SPF record", w: 7, d: "DNS record listing who may send mail for the domain" },
-          { name: "DMARC record", w: 7, d: "Policy for mail that fails SPF / DKIM" },
-          { name: "Version disclosure", w: 6, d: "Server banners don't leak software versions" },
-          { name: "Cookie flags", w: 6, d: "Secure / HttpOnly / SameSite set on cookies" },
-          { name: "X-Content-Type-Options", w: 5, d: "nosniff stops MIME-type sniffing" },
-          { name: "Isolation headers (COOP)", w: 5, d: "Cross-Origin-Opener-Policy isolates the window" },
-          { name: "CAA record", w: 5, d: "DNS record limiting who can issue certs" },
-          { name: "HSTS preload eligibility", w: 3, d: "Ready for the browser preload list" },
-          { name: "Referrer-Policy", w: 3, d: "Limits how much referrer data leaks" },
-          { name: "Permissions-Policy", w: 3, d: "Camera / mic / geolocation locked down" },
-          { name: "security.txt", w: 3, d: "Published contact for vulnerability reports" },
-          { name: "GraphQL introspection", w: 8, d: "One probe — schema must not answer strangers" },
-          { name: "Cache reflection", w: 6, d: "Probe marker must not reflect into a cacheable response" },
+          { name: "Strict-Transport-Security", w: 9, d: "Forces HTTPS for every future visit" },
+          { name: "Content-Security-Policy", w: 9, d: "Controls which scripts and resources may load" },
+          { name: "Certificate validity + expiry", w: 9, d: "Cert is valid, trusted, and not expired" },
+          { name: "HTTP → HTTPS redirect", w: 7, d: "Plain HTTP upgrades to HTTPS automatically" },
+          { name: "Clickjacking protection", w: 6, d: "X-Frame-Options / frame-ancestors blocks framing" },
+          { name: "TLS 1.2+ floor", w: 6, d: "No TLS 1.0 / 1.1 handshakes accepted" },
+          { name: "Cert expires within 30 days", w: 6, d: "Early warning before the cert lapses" },
+          { name: "SPF record", w: 5, d: "DNS record listing who may send mail for the domain" },
+          { name: "DMARC record", w: 5, d: "Policy for mail that fails SPF / DKIM" },
+          { name: "Version disclosure", w: 4, d: "Server banners don't leak software versions" },
+          { name: "Cookie flags", w: 4, d: "Secure / HttpOnly / SameSite set on cookies" },
+          { name: "X-Content-Type-Options", w: 4, d: "nosniff stops MIME-type sniffing" },
+          { name: "Isolation headers (COOP)", w: 4, d: "Cross-Origin-Opener-Policy isolates the window" },
+          { name: "CAA record", w: 4, d: "DNS record limiting who can issue certs" },
+          { name: "HSTS preload eligibility", w: 2, d: "Ready for the browser preload list" },
+          { name: "Referrer-Policy", w: 2, d: "Limits how much referrer data leaks" },
+          { name: "Permissions-Policy", w: 2, d: "Camera / mic / geolocation locked down" },
+          { name: "security.txt", w: 2, d: "Published contact for vulnerability reports" },
+          { name: "GraphQL introspection", w: 6, d: "One probe — schema must not answer strangers" },
+          { name: "Cache reflection", w: 4, d: "Probe marker must not reflect into a cacheable response" },
           { name: "HTTP/2 Rapid Reset exposure", w: 0, d: "Review-only indicator: h2 negotiated (CVE-2023-44487 surface)" }
         ];
         var REPO_AREAS = [
@@ -764,7 +764,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
             fails: ["SPF record", "DMARC record", "CAA record"],
             errors: ["HTTP → HTTPS redirect"],
             counts: "17 passed · 3 failed · 1 error (not scored)",
-            score: 81, grade: "B", cmd: "node dist/cli.js https://localhost:8443"
+            score: 86, grade: "B", cmd: "node dist/cli.js https://localhost:8443"
           },
           bare: {
             label: "https://localhost:8080 — bare harness (published sample)",
@@ -774,7 +774,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
             }),
             errors: ["HTTP → HTTPS redirect"],
             counts: "3 passed · 17 failed · 1 error (not scored)",
-            score: 15, grade: "F", cmd: "node dist/cli.js https://localhost:8080"
+            score: 28, grade: "F", cmd: "node dist/cli.js https://localhost:8080"
           }
         };
 
@@ -832,13 +832,13 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
         var meshDone = false;
         function animateMeshScore() {
           var el = document.getElementById("meshScore");
-          if (meshDone || reduced) { el.textContent = "81"; meshDone = true; return; }
+          if (meshDone || reduced) { el.textContent = "86"; meshDone = true; return; }
           meshDone = true;
           var t0 = null;
           function step(ts) {
             if (!t0) t0 = ts;
             var p = Math.min(1, (ts - t0) / 1100);
-            el.textContent = String(Math.round(81 * (1 - Math.pow(1 - p, 3))));
+            el.textContent = String(Math.round(86 * (1 - Math.pow(1 - p, 3))));
             if (p < 1) requestAnimationFrame(step);
           }
           requestAnimationFrame(step);
@@ -861,7 +861,7 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
             { h: '<span class="no">FAIL</span>  SPF record <span class="dim">— honestly absent on localhost</span>', d: 380 },
             { h: '<span class="no">FAIL</span>  DMARC record <span class="dim">— honestly absent on localhost</span>', d: 300 },
             { h: '<span class="no">FAIL</span>  CAA record <span class="dim">— honestly absent on localhost</span>', d: 300 },
-            { h: '<span class="score-line">SCORE 81/100 · GRADE B</span>  <span class="dim">14 passed · 3 failed · 1 error</span>', d: 450 },
+            { h: '<span class="score-line">SCORE 86/100 · GRADE B</span>  <span class="dim">17 passed · 3 failed · 1 error</span>', d: 450 },
             { h: '<span class="cmd">node dist/cli.js https://localhost:8443 --min-score 70; echo $?</span>', d: 800 },
             { h: '0', d: 350 },
             { h: '<span class="caret"></span>', d: 200 }
@@ -1098,8 +1098,8 @@ node dist/cli.js <span class="a">repo /path/to/repo</span> --json<button class="
         var exitText = document.getElementById("exitText");
         var exitCmd = document.getElementById("exitCmd");
         var SCEN = {
-          hardened: { score: 81, url: "https://localhost:8443" },
-          bare: { score: 15, url: "https://localhost:8080" },
+          hardened: { score: 86, url: "https://localhost:8443" },
+          bare: { score: 28, url: "https://localhost:8080" },
           error: { score: null, url: "https://unreachable.invalid" }
         };
         function renderExit() {
